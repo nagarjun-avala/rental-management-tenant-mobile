@@ -189,7 +189,7 @@ function OpenCard({ t }: { t: TicketDTO }) {
 function ClosedList({ items }: { items: TicketDTO[] }) {
   const p = usePalette();
   return (
-    <Card className="p-0">
+    <Card flush>
       {items.map((t, i) => {
         const Icon = CATEGORY_UI[t.category].icon;
         const cancelled = t.status === "CANCELLED";
@@ -219,7 +219,7 @@ function ClosedList({ items }: { items: TicketDTO[] }) {
 
 function DisputeList({ items }: { items: DisputeDTO[] }) {
   return (
-    <Card className="p-0">
+    <Card flush>
       {items.map((d, i) => (
         <View key={d.id} className={`gap-1 px-4 py-3.5 ${i ? "border-t border-border" : ""}`}>
           <View className="flex-row items-center justify-between gap-2">
