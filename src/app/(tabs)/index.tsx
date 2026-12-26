@@ -276,7 +276,7 @@ function attentionItems(offers: LeaseDTO[], invoices: InvoiceDTO[], tickets: Tic
       tone: "warn",
       title: "Confirm your repair",
       sub: `${t.title}${t.reopenUntil ? ` · reopen by ${shortDate(t.reopenUntil)}` : ""}`,
-      href: "/repairs",
+      href: `/repair/${t.id}`,
     });
   return out;
 }

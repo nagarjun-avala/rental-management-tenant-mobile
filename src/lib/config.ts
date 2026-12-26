@@ -12,7 +12,7 @@ export const WEB_URL = (process.env.EXPO_PUBLIC_WEB_URL ?? "http://localhost:300
  * On a phone, localhost is the phone itself, so point such links at the API address this app uses instead.
  */
 export function reachableUrl(url: string): string {
-  if (!url.startsWith("http")) return `${API_URL}${url}`;
+  if (url.startsWith("/")) return `${API_URL}${url}`;
   if (!__DEV__) return url;
   const m = url.match(/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/.*)?$/);
   return m ? `${API_URL}${m[3] ?? ""}` : url;
