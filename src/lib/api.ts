@@ -103,3 +103,10 @@ export async function logout() {
   if (refreshToken) await api("/auth/logout", { method: "POST", json: { refreshToken } }).catch(() => undefined);
   await clearSession();
 }
+
+/** What to show when the API can't be reached. In development it names the URL, the usual culprit on a phone. */
+export function offlineMessage() {
+  return __DEV__
+    ? `Couldn't reach the API at ${API_URL}. Is the server running, and is EXPO_PUBLIC_API_URL right for this device?`
+    : "Couldn't reach HomeLedger. Check your connection and try again.";
+}

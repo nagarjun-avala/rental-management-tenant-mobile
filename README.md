@@ -18,6 +18,14 @@ cp .env.example .env      # set EXPO_PUBLIC_API_URL (Android emulator: http://10
 npm start                 # scan the QR code with Expo Go, or press a / i
 ```
 
+Which API URL to use in `.env`:
+
+- Web preview in the browser (`w`): `http://localhost:4000` (the server allows `localhost:8081` in development).
+- Android emulator: `http://10.0.2.2:4000`.
+- Real phone with Expo Go: your computer's LAN address, e.g. `http://192.168.1.20:4000`, with the phone on the same Wi-Fi. `localhost` on a phone is the phone itself.
+
+Restart `npm start` after changing `.env`.
+
 Checks: `npm run lint`, `npm run typecheck`, `npm run export:android` (bundles the JS like a device build).
 
 ## How sign-in works

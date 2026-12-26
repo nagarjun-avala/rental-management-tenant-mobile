@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View, type TextInputInstance } from "react-native";
 import { loginSchema } from "@/contracts";
 import { Banner, Button, H1, IconButton, Muted, Screen, TextField } from "@/components/ui";
-import { ApiError, login } from "@/lib/api";
+import { ApiError, login, offlineMessage } from "@/lib/api";
 import { WEB_URL } from "@/lib/config";
 import { usePalette } from "@/theme/colors";
 
@@ -30,7 +30,7 @@ export default function SignIn() {
       await login(parsed.data.email, parsed.data.password);
       // The root layout's guard swaps to the tabs once the session is set.
     } catch (e) {
-      setErrors({ form: e instanceof ApiError ? e.message : "Couldn't reach HomeLedger. Check your connection and try again." });
+      setErrors({ form: e instanceof ApiError ? e.message : offlineMessage() });
     } finally {
       setBusy(false);
     }
