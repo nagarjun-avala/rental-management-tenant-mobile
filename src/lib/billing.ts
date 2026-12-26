@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { InvoiceDTO } from "@/contracts";
 import { api } from "./api";
-import { API_URL } from "./config";
+import { reachableUrl } from "./config";
 
 export const PROOF_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export const MAX_PROOF_BYTES = 5 * 1024 * 1024;
@@ -20,8 +20,7 @@ export async function uploadProof(invoiceId: string, file: PickedFile) {
     json: { contentType: file.type, sizeBytes: file.size },
   });
   const body = await (await fetch(file.uri)).blob();
-  const url = up.upload.url.startsWith("http") ? up.upload.url : `${API_URL}${up.upload.url}`;
-  const res = await fetch(url, { method: up.upload.method, headers: up.upload.headers, body });
+  const res = await fetch(reachableUrl(up.upload.url), { method: up.upload.method, headers: up.upload.headers, body });
   if (!res.ok) throw new Error(`The receipt didn't upload (${res.status}). Try again.`);
   return up.key;
 }
