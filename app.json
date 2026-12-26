@@ -49,7 +49,14 @@
           "cameraPermission": "HomeLedger uses the camera to photograph receipts and repairs."
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/android-icon-monochrome.png",
+          "color": "#5046e5"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

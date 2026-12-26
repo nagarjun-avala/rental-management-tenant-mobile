@@ -8,6 +8,7 @@ import { TabHeader } from "@/components/tab-header";
 import { Card, Screen } from "@/components/ui";
 import { useKyc, useNotifications } from "@/lib/account";
 import { logout } from "@/lib/api";
+import { unregisterPush } from "@/lib/push";
 import { useSentEnquiries } from "@/lib/listings";
 import { useMyReviews } from "@/lib/lease";
 import { useHomeLease, useMyScore } from "@/lib/queries";
@@ -49,6 +50,7 @@ export default function Me() {
         style: "destructive",
         onPress: async () => {
           setSigningOut(true);
+          await unregisterPush();
           await logout();
         },
       },
