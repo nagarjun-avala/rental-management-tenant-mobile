@@ -118,6 +118,9 @@ export function noticeHref(link: string | null): Href | null {
   if (path.startsWith("/rent") || path.startsWith("/payments")) return "/rent";
   if (path.startsWith("/verification")) return "/verification";
   if (path.startsWith("/hometrust") || path.startsWith("/score")) return "/hometrust";
+  const lease = path.match(/^\/leases\/([^/]+)$/);
+  if (lease) return `/lease/${lease[1]}`;
+  if (path.startsWith("/reviews")) return "/reviews";
   if (path.startsWith("/leases")) return "/";
   return null;
 }
