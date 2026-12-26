@@ -1,5 +1,5 @@
 import { router, type Href } from "expo-router";
-import { BadgeCheck, Bell, ChevronRight, CircleCheck, LogOut, MessageCircle, ShieldCheck, type LucideIcon } from "lucide-react-native";
+import { BadgeCheck, Bell, ChevronRight, CircleCheck, FileText, LogOut, MessageCircle, ShieldCheck, Star, type LucideIcon } from "lucide-react-native";
 import { useState } from "react";
 import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { BADGE_LABELS } from "@/contracts";
@@ -9,7 +9,8 @@ import { Card, Screen } from "@/components/ui";
 import { useKyc, useNotifications } from "@/lib/account";
 import { logout } from "@/lib/api";
 import { useSentEnquiries } from "@/lib/listings";
-import { useMyScore } from "@/lib/queries";
+import { useMyReviews } from "@/lib/lease";
+import { useHomeLease, useMyScore } from "@/lib/queries";
 import { useSession } from "@/lib/session";
 import { usePalette } from "@/theme/colors";
 
@@ -20,6 +21,9 @@ export default function Me() {
   const kyc = useKyc().data;
   const enquiries = useSentEnquiries().data?.items ?? [];
   const unread = useNotifications().data?.unread ?? 0;
+  const leases = useHomeLease();
+  const lease = leases.offers[0] ?? leases.home;
+  const toWrite = useMyReviews().data?.pending.length ?? 0;
   const [signingOut, setSigningOut] = useState(false);
 
   const steps = kyc?.steps ?? [];
@@ -29,6 +33,10 @@ export default function Me() {
 
   const rental: { icon: LucideIcon; label: string; hint?: string; href: Href }[] = [
     { icon: ShieldCheck, label: "HomeTrust score", hint: score ? String(score.score) : undefined, href: "/hometrust" },
+    ...(lease
+      ? [{ icon: FileText, label: "My lease", hint: leases.offers[0] ? "To review" : lease.property.title, href: `/lease/${lease.id}` as Href }]
+      : []),
+    { icon: Star, label: "Reviews", hint: toWrite ? `${toWrite} to write` : undefined, href: "/reviews" },
     { icon: BadgeCheck, label: "Verification", hint: steps.length ? `${done} of ${steps.length}` : undefined, href: "/verification" },
     { icon: MessageCircle, label: "My enquiries", hint: enquiries.length ? (openEnquiries ? `${openEnquiries} open` : String(enquiries.length)) : undefined, href: "/enquiries" },
   ];
@@ -113,7 +121,11 @@ function Row({ icon: Icon, label, hint, last, onPress }: { icon: LucideIcon; lab
         <Icon size={20} color={p.accentFg} />
       </View>
       <Text className="flex-1 font-jk-600 text-[16px] text-fg">{label}</Text>
-      {hint ? <Text className="font-jk-600 text-[14px] text-muted">{hint}</Text> : null}
+      {hint ? (
+        <Text className="max-w-[45%] font-jk-600 text-[14px] text-muted" numberOfLines={1}>
+          {hint}
+        </Text>
+      ) : null}
       <ChevronRight size={20} color={p.muted} />
     </Pressable>
   );
