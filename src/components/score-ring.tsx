@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { Text, View } from "react-native";
 import Svg, { Circle, Defs, LinearGradient, Stop } from "react-native-svg";
 import { usePalette } from "@/theme/colors";
@@ -9,6 +10,8 @@ const SWEEP = 0.75;
 
 export function ScoreRing({ score, size = 120, stroke = 10, light = false }: { score: number; size?: number; stroke?: number; light?: boolean }) {
   const p = usePalette();
+  // One gradient id per ring: on web a duplicate id inside a hidden screen leaves the arc unpainted.
+  const gid = `ring-${useId().replace(/[^a-zA-Z0-9-]/g, "")}`;
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const frac = Math.min(1, Math.max(0, (score - MIN) / (MAX - MIN)));
@@ -17,7 +20,7 @@ export function ScoreRing({ score, size = 120, stroke = 10, light = false }: { s
     <View style={{ width: size, height: size }} className="items-center justify-center">
       <Svg width={size} height={size} style={{ position: "absolute", transform: [{ rotate: "135deg" }] }}>
         <Defs>
-          <LinearGradient id="ring" x1="0" y1="1" x2="1" y2="0">
+          <LinearGradient id={gid} x1="0" y1="1" x2="1" y2="0">
             <Stop offset="0" stopColor="#5eead4" />
             <Stop offset="1" stopColor="#8b83ff" />
           </LinearGradient>
@@ -27,7 +30,7 @@ export function ScoreRing({ score, size = 120, stroke = 10, light = false }: { s
           cx={size / 2}
           cy={size / 2}
           r={r}
-          stroke="url(#ring)"
+          stroke={`url(#${gid})`}
           strokeWidth={stroke}
           fill="none"
           strokeDasharray={`${c * SWEEP * frac} ${c}`}

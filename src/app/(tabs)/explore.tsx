@@ -107,9 +107,9 @@ export default function Explore() {
               accessibilityRole="checkbox"
               accessibilityState={{ checked: on }}
               onPress={() => toggle(c.key)}
-              className={`rounded-full border px-4 py-2.5 ${on ? "border-navy bg-navy dark:border-primary dark:bg-primary" : "border-border bg-card"}`}
+              className={`rounded-full border px-4 py-2.5 ${on ? "border-fg bg-fg" : "border-border bg-card"}`}
             >
-              <Text className={`font-jk-700 text-[14px] ${on ? "text-white" : "text-fg"}`}>{c.label}</Text>
+              <Text className={`font-jk-700 text-[14px] ${on ? "text-bg" : "text-fg"}`}>{c.label}</Text>
             </Pressable>
           );
         })}

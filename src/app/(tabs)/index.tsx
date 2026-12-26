@@ -10,6 +10,7 @@ import { ScoreRing } from "@/components/score-ring";
 import { Skeleton } from "@/components/skeleton";
 import { Card, IconButton, Screen } from "@/components/ui";
 import { invoiceTitle, shortDate } from "@/lib/format";
+import { useNotifications } from "@/lib/account";
 import { useHomeLease, useMyScore, useOpenInvoices, useTickets } from "@/lib/queries";
 import { useSession } from "@/lib/session";
 import { usePalette } from "@/theme/colors";
@@ -26,6 +27,7 @@ export default function Home() {
   const lease = useHomeLease();
   const invoices = useOpenInvoices(lease.home?.id);
   const tickets = useTickets({ open: false });
+  const unread = useNotifications().data?.unread ?? 0;
   const [refreshing, setRefreshing] = useState(false);
 
   async function refresh() {
@@ -46,7 +48,7 @@ export default function Home() {
             <Text className="font-jk-800 text-[28px] tracking-tight text-fg">{user?.name.split(" ")[0]}</Text>
           </View>
           <View className="flex-row items-center gap-3">
-            <IconButton icon={Bell} label="Notifications" />
+            <IconButton icon={Bell} label="Notifications" dot={unread > 0} onPress={() => router.push("/notifications")} />
             <Avatar name={user?.name ?? ""} />
           </View>
         </View>
@@ -189,6 +191,7 @@ function HomeTrustCard() {
   const s = score.data;
   const nextBand = s ? SCORE_BANDS.find((b) => b.min > s.score) : undefined;
   return (
+    <Pressable className="flex-1" onPress={() => router.push("/hometrust")} accessibilityRole="button" accessibilityLabel="HomeTrust score">
     <Card className="flex-1 p-4">
       <View className="flex-row items-center justify-between">
         <Text className="font-jk-700 text-[14px] text-muted">HomeTrust</Text>
@@ -218,6 +221,7 @@ function HomeTrustCard() {
         <Text className="mt-3 font-jk-500 text-[13px] text-muted">Your score appears once you have some history.</Text>
       )}
     </Card>
+    </Pressable>
   );
 }
 
