@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+    # "edited" re-runs the checks when a stacked PR is moved onto develop.
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [develop, main]
+
+jobs:
+  check:
+    name: Lint, typecheck and bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npx -y npm@11 ci
+      - run: npm run lint
+      - run: npm run typecheck
+      # Bundles the JS for Android, which runs the Babel/NativeWind transforms a device build uses.
+      - run: npx expo export --platform android --output-dir dist/android
+        env:
+          CI: "1"
+          EXPO_PUBLIC_API_URL: https://api.example.invalid

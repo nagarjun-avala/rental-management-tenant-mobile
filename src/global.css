@@ -1,0 +1,52 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Midnight colours as RGB channels, so Tailwind opacity modifiers work. Keep in sync with src/theme/colors.ts. */
+@layer base {
+  :root {
+    --bg: 243 244 250;
+    --fg: 13 18 48;
+    --card: 255 255 255;
+    --muted: 106 112 147;
+    --soft: 238 240 246;
+    --border: 228 230 240;
+    --input: 214 217 232;
+    --primary: 80 70 229;
+    --primary2: 124 107 255;
+    --accent: 238 238 255;
+    --accent-fg: 67 56 202;
+    --good: 14 138 95;
+    --good-bg: 221 246 236;
+    --warn: 180 83 9;
+    --warn-bg: 254 240 215;
+    --bad: 208 39 80;
+    --bad-bg: 253 228 234;
+    --info: 37 99 235;
+    --info-bg: 226 235 255;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: 10 14 39;
+    --fg: 232 234 251;
+    --card: 18 23 53;
+    --muted: 138 144 184;
+    --soft: 28 35 71;
+    --border: 35 43 85;
+    --input: 49 58 110;
+    --primary: 109 99 255;
+    --primary2: 139 131 255;
+    --accent: 37 36 84;
+    --accent-fg: 175 169 255;
+    --good: 52 211 153;
+    --good-bg: 19 53 61;
+    --warn: 251 191 36;
+    --warn-bg: 50 46 45;
+    --bad: 251 113 133;
+    --bad-bg: 50 35 61;
+    --info: 122 167 255;
+    --info-bg: 26 42 80;
+  }
+}
