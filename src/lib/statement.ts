@@ -53,9 +53,7 @@ export const LEDGER_KIND: Record<string, string> = {
 export async function saveDocument(path: string, fileName: string) {
   const bytes = await apiFile(path);
   if (Platform.OS === "web") {
-    const url = URL.createObjectURL(
-      new Blob([bytes], { type: "application/pdf" }),
-    );
+    const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
     const a = document.createElement("a");
     a.href = url;
     a.download = fileName;
@@ -67,8 +65,7 @@ export async function saveDocument(path: string, fileName: string) {
   if (file.exists) file.delete();
   file.create();
   await file.write(new Uint8Array(bytes));
-  if (!(await Sharing.isAvailableAsync()))
-    throw new Error("Sharing isn't available on this phone");
+  if (!(await Sharing.isAvailableAsync())) throw new Error("Sharing isn't available on this phone");
   await Sharing.shareAsync(file.uri, {
     mimeType: "application/pdf",
     UTI: "com.adobe.pdf",
