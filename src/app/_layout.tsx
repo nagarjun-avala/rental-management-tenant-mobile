@@ -58,6 +58,7 @@ export default function RootLayout() {
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: p.bg } }}>
               <Stack.Protected guard={status === "signedIn"}>
                 <Stack.Screen name="(tabs)" />
+                <Stack.Screen name="pay/[id]" />
               </Stack.Protected>
               <Stack.Protected guard={status !== "signedIn"}>
                 <Stack.Screen name="(auth)" />

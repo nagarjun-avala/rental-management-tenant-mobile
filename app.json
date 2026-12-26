@@ -41,7 +41,14 @@
       ],
       "expo-secure-store",
       "expo-font",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "HomeLedger needs your photos to attach rent receipts and repair photos.",
+          "cameraPermission": "HomeLedger uses the camera to photograph receipts and repairs."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

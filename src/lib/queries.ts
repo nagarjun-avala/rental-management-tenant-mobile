@@ -39,3 +39,17 @@ export function useTickets(q: { open?: boolean } = {}) {
     enabled: !!userId,
   });
 }
+
+/** Every invoice on a lease, newest first (history and yearly totals). */
+export function useInvoices(leaseId?: string) {
+  return useQuery({
+    queryKey: ["invoices", leaseId, "all"],
+    queryFn: () => api<InvoiceListDTO>(`/invoices?leaseId=${leaseId}&pageSize=100`),
+    enabled: !!leaseId,
+    select: (d): InvoiceDTO[] => [...d.items].sort((a, b) => b.periodStart.localeCompare(a.periodStart)),
+  });
+}
+
+export function useInvoice(id?: string) {
+  return useQuery({ queryKey: ["invoice", id], queryFn: () => api<InvoiceDTO>(`/invoices/${id}`), enabled: !!id });
+}
