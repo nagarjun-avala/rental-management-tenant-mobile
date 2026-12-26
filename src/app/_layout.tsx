@@ -17,6 +17,7 @@ import { useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { refreshSession } from "@/lib/api";
+import { usePushNotifications } from "@/lib/push";
 import { useSession } from "@/lib/session";
 import { palette } from "@/theme/colors";
 
@@ -55,6 +56,7 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <ThemeProvider value={navTheme}>
             <StatusBar style="auto" />
+            <PushNotifications />
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: p.bg } }}>
               <Stack.Protected guard={status === "signedIn"}>
                 <Stack.Screen name="(tabs)" />
@@ -78,4 +80,10 @@ export default function RootLayout() {
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
+}
+
+/** Lives inside the query provider so a push can refresh the bell. */
+function PushNotifications() {
+  usePushNotifications();
+  return null;
 }
