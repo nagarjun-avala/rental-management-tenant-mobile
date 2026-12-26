@@ -48,7 +48,8 @@
           "photosPermission": "HomeLedger needs your photos to attach rent receipts and repair photos.",
           "cameraPermission": "HomeLedger uses the camera to photograph receipts and repairs."
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,
