@@ -3,6 +3,8 @@ name: CI
 on:
   pull_request:
     branches: [develop, main]
+    # "edited" re-runs the checks when a stacked PR is moved onto develop.
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [develop, main]
 
