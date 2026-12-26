@@ -1,4 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { fetch as expoFetch } from "expo/fetch";
+import { File } from "expo-file-system";
+import { Platform } from "react-native";
 import type { InvoiceDTO } from "@/contracts";
 import { api } from "./api";
 import { reachableUrl } from "./config";
@@ -11,16 +14,35 @@ export type PickedFile = { uri: string; name: string; type: string; size: number
 /** Today's date in India (YYYY-MM-DD), which is what the server checks paidOn against. */
 export const istToday = () => new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
 
+/** Reads a picked file's bytes (native: expo-file-system; web preview: the blob: URL). */
+async function readBytes(uri: string): Promise<Uint8Array> {
+  if (Platform.OS === "web") return new Uint8Array(await (await globalThis.fetch(uri)).arrayBuffer());
+  return new Uint8Array(await new File(uri).arrayBuffer());
+}
+
+/**
+ * The real type from the file's first bytes. The picker's mimeType can't be trusted: Android re-encodes
+ * a PNG screenshot as JPEG when it compresses, but still reports image/png, and the server checks the bytes.
+ */
+export function sniffImageType(b: Uint8Array): (typeof PROOF_TYPES)[number] | null {
+  if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  if (b.length >= 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return "image/png";
+  if (b.length >= 12 && String.fromCharCode(...b.slice(0, 4)) === "RIFF" && String.fromCharCode(...b.slice(8, 12)) === "WEBP") return "image/webp";
+  return null;
+}
+
 /** Uploads a receipt through the server's presigned URL and returns its storage key. */
 export async function uploadProof(invoiceId: string, file: PickedFile) {
-  if (!(PROOF_TYPES as readonly string[]).includes(file.type)) throw new Error("Attach a JPG, PNG or WebP screenshot");
-  if (file.size > MAX_PROOF_BYTES) throw new Error("The receipt must be under 5 MB");
+  const bytes = await readBytes(file.uri);
+  const contentType = sniffImageType(bytes);
+  if (!contentType) throw new Error("Attach a JPG, PNG or WebP screenshot");
+  if (bytes.length > MAX_PROOF_BYTES) throw new Error("The receipt must be under 5 MB");
   const up = await api<{ key: string; upload: { url: string; method: string; headers: Record<string, string> } }>(`/invoices/${invoiceId}/proof-upload-url`, {
     method: "POST",
-    json: { contentType: file.type, sizeBytes: file.size },
+    json: { contentType, sizeBytes: bytes.length },
   });
-  const body = await (await fetch(file.uri)).blob();
-  const res = await fetch(reachableUrl(up.upload.url), { method: up.upload.method, headers: up.upload.headers, body });
+  // expo/fetch sends the raw bytes as they are (React Native's fetch can mangle binary bodies).
+  const res = await expoFetch(reachableUrl(up.upload.url), { method: up.upload.method, headers: up.upload.headers, body: bytes as Uint8Array<ArrayBuffer> });
   if (!res.ok) throw new Error(`The receipt didn't upload (${res.status}). Try again.`);
   return up.key;
 }
