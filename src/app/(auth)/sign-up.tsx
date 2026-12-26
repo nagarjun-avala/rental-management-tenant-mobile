@@ -5,7 +5,7 @@ import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { LEGAL_TEXTS_ARE_DRAFT, registerSchema, type AuthResponse } from "@/contracts";
 import { Banner, Button, H1, IconButton, Muted, Screen, TextField } from "@/components/ui";
-import { ApiError, api, applySession } from "@/lib/api";
+import { ApiError, api, applySession, offlineMessage } from "@/lib/api";
 import { WEB_URL } from "@/lib/config";
 
 type Details = { name: string; email: string; phone: string; password: string };
@@ -61,7 +61,7 @@ export default function SignUp() {
         setErrors({ name: f.name?.[0], email: f.email?.[0], phone: f.phone?.[0], password: f.password?.[0] });
         setStep(1);
       } else {
-        setErrors({ form: e instanceof ApiError ? e.message : "Couldn't reach HomeLedger. Check your connection and try again." });
+        setErrors({ form: e instanceof ApiError ? e.message : offlineMessage() });
       }
     } finally {
       setBusy(false);

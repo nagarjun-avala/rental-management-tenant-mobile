@@ -3,7 +3,9 @@ const c = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 
 module.exports = {
   content: ["./src/**/*.{ts,tsx}"],
-  darkMode: "media",
+  // "class", not "media": NativeWind 4 throws on web with "media" when the CSS loads after start-up. Colours still follow the
+  // phone because the Midnight variables sit in @media (prefers-color-scheme: dark) and nothing calls colorScheme.set().
+  darkMode: "class",
   presets: [require("nativewind/preset")],
   theme: {
     extend: {
