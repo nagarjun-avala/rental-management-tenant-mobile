@@ -61,6 +61,7 @@ export default function RootLayout() {
                 <Stack.Screen name="pay/[id]" />
                 <Stack.Screen name="repair/new" />
                 <Stack.Screen name="repair/[id]" />
+                <Stack.Screen name="listing/[id]" />
               </Stack.Protected>
               <Stack.Protected guard={status !== "signedIn"}>
                 <Stack.Screen name="(auth)" />

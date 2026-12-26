@@ -17,8 +17,9 @@ export function Screen({ children, edges = ["top"], className }: { children: Rea
   );
 }
 
-export function Card({ className, ...props }: ViewProps & { className?: string }) {
-  return <View className={cx("rounded-card border border-border bg-card p-4 shadow-sm shadow-navy/5", className)} {...props} />;
+/** flush: no inner padding (lists and photo cards), since a later p-0 doesn't reliably beat p-4 in NativeWind. */
+export function Card({ className, flush, ...props }: ViewProps & { className?: string; flush?: boolean }) {
+  return <View className={cx("rounded-card border border-border bg-card shadow-sm shadow-navy/5", !flush && "p-4", className)} {...props} />;
 }
 
 export function H1({ children, className }: { children: ReactNode; className?: string }) {
