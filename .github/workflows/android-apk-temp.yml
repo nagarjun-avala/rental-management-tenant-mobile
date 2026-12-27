@@ -1,0 +1,146 @@
+name: TEMP Android APK test
+
+# Builds an installable Android APK on GitHub's runner (expo prebuild + Gradle, no Expo account or EAS quota)
+# and puts it on the repo's Releases page under the "Android APK" release:
+#   - the newest APK is always homeledger-<app>.apk
+#   - the APK it replaces is renamed homeledger-<app>-v<version>.apk (then -2, -3, ...); nothing is deleted
+# Runs only after a pull request is merged into main and the CI workflow passes on that merge.
+#
+# Repository settings it reads (Settings > Secrets and variables > Actions, Variables or Secrets tab):
+#   EXPO_PUBLIC_API_URL  required, https URL of the API, e.g. https://your-api.onrender.com (no /api)
+#   EXPO_PUBLIC_WEB_URL  optional, web app used for Terms/Privacy/password reset links (default below)
+# Optional, to sign the APK with your own key instead of the shared debug key (all four secrets together):
+#   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+
+on:
+  push:
+    branches: [claude/project-thread-utrrfi]
+
+# Runs queue instead of overlapping, so two runs never rename the same APK at once.
+concurrency:
+  group: android-apk-temp
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: read
+
+env:
+  APP_NAME: homeledger-tenant
+  APP_TITLE: HomeLedger Tenant
+  DEFAULT_WEB_URL: https://rental-management-app1.vercel.app
+  RELEASE_TAG: android-apk
+  SHA: ${{ github.sha }}
+  EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL || secrets.EXPO_PUBLIC_API_URL || 'https://api.example.invalid' }}
+  EXPO_PUBLIC_WEB_URL: ${{ vars.EXPO_PUBLIC_WEB_URL || secrets.EXPO_PUBLIC_WEB_URL }}
+
+jobs:
+  check:
+    name: Check merge and settings
+    # CI passed on a push to main (a merge), not on a pull request run.
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - name: Check API URL
+        run: |
+          if [ -z "$EXPO_PUBLIC_API_URL" ]; then
+            echo "::error::Add EXPO_PUBLIC_API_URL under Settings > Secrets and variables > Actions (e.g. https://your-api.onrender.com)."
+            exit 1
+          fi
+          case "$EXPO_PUBLIC_API_URL" in
+            https://*) ;;
+            *) echo "::error::EXPO_PUBLIC_API_URL must start with https:// (Android release builds block plain http)."; exit 1 ;;
+          esac
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+
+      - name: Test the file naming
+        run: node --test ".github/scripts/*.test.mjs"
+
+      - name: Read app version
+        id: meta
+        run: echo "version=$(node -p "require('./app.json').expo.version")" >> "$GITHUB_OUTPUT"
+
+  android:
+    name: Android APK
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+      # 64-bit ARM covers nearly every phone from the last few years and keeps the APK small and the build fast.
+      ANDROID_ABIS: arm64-v8a
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - run: npx -y npm@11 ci
+
+      # Each run gets a higher versionCode, so a newer APK installs over an older one.
+      - name: Set Android versionCode
+        run: node -e "const f='app.json',j=require('./'+f);j.expo.android.versionCode=Number(process.env.GITHUB_RUN_NUMBER);require('fs').writeFileSync(f,JSON.stringify(j,null,2)+'\n')"
+
+      - name: Generate native Android project
+        run: npx expo prebuild --platform android --no-install --clean
+        env:
+          CI: "1"
+
+      - name: Build release APK
+        working-directory: android
+        run: |
+          [ -n "$EXPO_PUBLIC_WEB_URL" ] || export EXPO_PUBLIC_WEB_URL="$DEFAULT_WEB_URL"
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=$ANDROID_ABIS
+        env:
+          NODE_ENV: production
+
+      # Without a keystore the APK keeps the debug key from the Expo template: fine for testing, not for the Play Store.
+      - name: Sign with release key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "No ANDROID_KEYSTORE_BASE64 secret, keeping the debug signature."
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          "$APKSIGNER" sign --ks "$RUNNER_TEMP/release.keystore" --ks-pass env:KEYSTORE_PASSWORD \
+            --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASSWORD "$APK"
+          "$APKSIGNER" verify "$APK"
+          rm -f "$RUNNER_TEMP/release.keystore"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APP_NAME }}-v${{ env.VERSION }}-build${{ github.run_number }}.apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 30
+
+      - name: Publish to the Releases page
+        if: false
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILE_PATH: android/app/build/outputs/apk/release/app-release.apk
+          FILE_EXT: apk
+          BUILD: ${{ github.run_number }}
+          RELEASE_TITLE: ${{ env.APP_TITLE }} Android APK
+        run: node .github/scripts/publish-build.mjs
