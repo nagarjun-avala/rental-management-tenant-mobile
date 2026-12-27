@@ -28,6 +28,24 @@ Restart `npm start` after changing `.env`.
 
 Checks: `npm run lint`, `npm run typecheck`, `npm run export:android` (bundles the JS like a device build).
 
+## Build an installable Android APK (EAS)
+
+The `preview` profile in `eas.json` builds an APK you can install straight on a phone (no Play Store). The build runs in Expo's cloud, so you only need Node and a free Expo account.
+
+```bash
+npm i -g eas-cli
+eas login
+eas init                  # first time only: links the app to your Expo account and writes its projectId into app.json
+eas env:create --environment preview --name EXPO_PUBLIC_API_URL --value https://YOUR-API-HOST --visibility plaintext   # first time only
+eas build -p android --profile preview
+```
+
+`eas init` ties `app.json` to whichever Expo account you are signed in to. Don't commit that change while you use a testing account; once the real account is set up, run `eas init` there and commit it then. To switch accounts, remove `extra.eas.projectId` (and `owner`, if added) from `app.json`, `eas logout`, `eas login` with the other account and run `eas init` again.
+
+When the build finishes (usually 10 to 20 minutes on the free plan), EAS prints a link and a QR code. Open it on the phone, download the APK and allow "install unknown apps" when Android asks.
+
+The API URL is baked into the app when it is built, so a local `.env` file is not used here (it is git-ignored and never uploaded). Set it once as an EAS environment variable as above; change it later with `eas env:update` (or on expo.dev, project, Environment variables) and build again. `EXPO_PUBLIC_WEB_URL` (https://rental-management-app1.vercel.app) is set in the profile itself. Use an `https://` API URL: release builds block plain `http://`, so a LAN address like `http://192.168.1.20:4000` only works in Expo Go.
+
 ## How sign-in works
 
 The app sends `X-HomeLedger-App: tenant` and `X-HomeLedger-Client: native`. The server then returns the refresh token in the JSON body instead of a cookie (server PR "native app sessions"). The refresh token is kept in SecureStore, the access token only in memory. On launch the app swaps the stored refresh token for a new pair; a 401 signs out, a network error keeps the token for next time.

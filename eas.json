@@ -11,6 +11,8 @@
     },
     "preview": {
       "distribution": "internal",
+      "environment": "preview",
+      "env": { "EXPO_PUBLIC_WEB_URL": "https://rental-management-app1.vercel.app" },
       "android": { "buildType": "apk" },
       "channel": "preview"
     },
