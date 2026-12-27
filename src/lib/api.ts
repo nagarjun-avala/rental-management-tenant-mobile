@@ -86,6 +86,12 @@ export function refreshSession(): Promise<boolean> {
   return refreshing;
 }
 
+/** Starts the session restore again ("Try again" on the launch screen), not waiting for a request that may hang. */
+export function restartSessionRestore(): Promise<boolean> {
+  refreshing = null;
+  return refreshSession();
+}
+
 export async function api<T>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
   const { json, ...rest } = init;
   const req: RequestInit = {
