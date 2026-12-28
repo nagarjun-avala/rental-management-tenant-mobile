@@ -21,6 +21,8 @@ jobs:
       - run: npx -y npm@11 ci
       - run: npm run lint
       - run: npm run typecheck
+      # Naming rules for APKs on the Releases page (see android-apk.yml).
+      - run: node --test ".github/scripts/*.test.mjs"
       # Bundles the JS for Android, which runs the Babel/NativeWind transforms a device build uses.
       - run: npx expo export --platform android --output-dir dist/android
         env:
