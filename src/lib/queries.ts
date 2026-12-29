@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import type { InvoiceDTO, InvoiceListDTO, LeaseDTO, ScoreDTO, TicketDTO } from "@/contracts";
+import type { InvoiceDTO, InvoiceListDTO, LeaseDTO, ScoreDTO, TicketDTO, UtilityChargeListDTO } from "@/contracts";
 import { api } from "./api";
 import { useSession } from "./session";
 
@@ -46,6 +46,15 @@ export function useTickets(q: { open?: boolean } = {}) {
 }
 
 /** Every invoice on a lease, newest first (history and yearly totals). */
+/** Utility bills on this lease; the ones without an invoice go on the next rent invoice. */
+export function useUtilityBills(leaseId?: string) {
+  return useQuery({
+    queryKey: ["utility-charges", leaseId],
+    queryFn: () => api<UtilityChargeListDTO>(`/utility-charges?leaseId=${leaseId}`),
+    enabled: !!leaseId,
+  });
+}
+
 export function useInvoices(leaseId?: string) {
   return useQuery({
     queryKey: ["invoices", "mine", "all"],

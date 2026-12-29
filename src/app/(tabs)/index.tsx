@@ -167,6 +167,7 @@ function breakdown(i: InvoiceDTO) {
   if (i.kind === "DEPOSIT") return `Deposit ${formatINR(i.depositPaise)}`;
   const parts = [`Rent ${formatINR(i.rentPaise)}`];
   if (i.maintenancePaise) parts.push(`maintenance ${formatINR(i.maintenancePaise)}`);
+  if (i.utilitiesPaise) parts.push(`bills ${formatINR(i.utilitiesPaise)}`);
   if (i.lateFeePaise) parts.push(`late fee ${formatINR(i.lateFeePaise)}`);
   if (i.creditPaise) parts.push(`credit −${formatINR(i.creditPaise)}`);
   return parts.join(" + ").replace("+ credit", "· credit");
