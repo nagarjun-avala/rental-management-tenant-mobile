@@ -1,11 +1,11 @@
 import { router, type Href } from "expo-router";
-import { BadgeCheck, Bell, ChevronRight, CircleCheck, FileText, LogOut, MessageCircle, ShieldCheck, Star, type LucideIcon } from "lucide-react-native";
+import { BadgeCheck, Bell, ChevronRight, CircleCheck, FileText, Lock, LogOut, MessageCircle, Settings, ShieldCheck, Star, UserRound, type LucideIcon } from "lucide-react-native";
 import { useState } from "react";
 import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { BADGE_LABELS } from "@/contracts";
 import { Avatar } from "@/components/avatar";
 import { TabHeader } from "@/components/tab-header";
-import { Card, Screen } from "@/components/ui";
+import { Card, IconButton, Screen } from "@/components/ui";
 import { useKyc, useNotifications } from "@/lib/account";
 import { logout } from "@/lib/api";
 import { unregisterPush } from "@/lib/push";
@@ -60,7 +60,7 @@ export default function Me() {
   return (
     <Screen>
       <ScrollView contentContainerClassName="px-5 pb-8">
-        <TabHeader title="Me" />
+        <TabHeader title="Me" right={<IconButton icon={Settings} label="Settings" onPress={() => router.push("/settings")} />} />
         <Card className="flex-row items-center gap-4 p-5">
           <Avatar name={user?.name ?? ""} size={60} />
           <View className="flex-1 gap-1">
@@ -98,6 +98,8 @@ export default function Me() {
         <Section title="Account" />
         <Card className="px-4 py-1">
           <Row icon={Bell} label="Notifications" hint={unread ? `${unread} new` : undefined} onPress={() => router.push("/notifications")} />
+          <Row icon={UserRound} label="Profile and password" onPress={() => router.push("/settings")} />
+          <Row icon={Lock} label="Privacy and your data" onPress={() => router.push("/settings/privacy")} />
           <Pressable accessibilityRole="button" disabled={signingOut} onPress={confirmSignOut} className="flex-row items-center gap-4 py-3.5 active:opacity-80">
             <View className="h-10 w-10 items-center justify-center rounded-xl bg-bad-bg">
               <LogOut size={20} color={p.bad} />
@@ -105,7 +107,6 @@ export default function Me() {
             <Text className="flex-1 font-jk-600 text-[16px] text-bad">{signingOut ? "Signing out…" : "Sign out"}</Text>
           </Pressable>
         </Card>
-        <Text className="mx-1 mt-4 font-jk-500 text-[12px] text-muted">Profile, password, privacy and consents are on the HomeLedger website for now.</Text>
       </ScrollView>
     </Screen>
   );
