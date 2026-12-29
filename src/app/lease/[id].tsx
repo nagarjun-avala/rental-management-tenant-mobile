@@ -6,6 +6,7 @@ import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Te
 import { formatINR, label, lateFeeTermsText, type LeaseDTO } from "@/contracts";
 import { Pill, type Tone } from "@/components/pill";
 import { Skeleton } from "@/components/skeleton";
+import { MessageButton } from "@/components/message-button";
 import { Banner, Button, Card, IconButton, Screen } from "@/components/ui";
 import { monthsBetween, openAgreement, ordinal, useLease, useLeaseAction } from "@/lib/lease";
 import { longDate } from "@/lib/listings";
@@ -123,6 +124,7 @@ export default function LeaseScreen() {
                     <Text className="flex-1 text-right font-jk-700 text-[15px] text-fg">{v}</Text>
                   </View>
                 ))}
+                <MessageButton userId={l.owner.id} title={`Message ${l.owner.name.split(" ")[0]}`} />
               </View>
             </Card>
 

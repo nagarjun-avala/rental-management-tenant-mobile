@@ -110,6 +110,9 @@ export function noticeGroup(type: string): NoticeGroup {
 export function noticeHref(link: string | null): Href | null {
   if (!link) return null;
   const path = link.split(/[?#]/)[0];
+  const chat = path.match(/^\/messages\/([^/]+)$/);
+  if (chat) return `/messages/${chat[1]}`;
+  if (path.startsWith("/messages")) return "/messages";
   const m = path.match(/^\/maintenance\/([^/]+)$/);
   if (m) return `/repair/${m[1]}`;
   const l = path.match(/^\/listings\/([^/]+)$/);

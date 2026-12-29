@@ -1,5 +1,5 @@
 import { router, type Href } from "expo-router";
-import { BadgeCheck, Bell, ChevronRight, CircleCheck, FileText, Lock, LogOut, MessageCircle, Settings, ShieldCheck, Star, UserRound, type LucideIcon } from "lucide-react-native";
+import { BadgeCheck, Bell, ChevronRight, CircleCheck, FileText, Lock, LogOut, MessageCircle, MessagesSquare, Settings, ShieldCheck, Star, UserRound, type LucideIcon } from "lucide-react-native";
 import { useState } from "react";
 import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { BADGE_LABELS } from "@/contracts";
@@ -10,6 +10,7 @@ import { useKyc, useNotifications } from "@/lib/account";
 import { logout } from "@/lib/api";
 import { unregisterPush } from "@/lib/push";
 import { useSentEnquiries } from "@/lib/listings";
+import { useUnreadMessages } from "@/lib/messages";
 import { useMyReviews } from "@/lib/lease";
 import { useHomeLease, useMyScore } from "@/lib/queries";
 import { useSession } from "@/lib/session";
@@ -22,6 +23,7 @@ export default function Me() {
   const kyc = useKyc().data;
   const enquiries = useSentEnquiries().data?.items ?? [];
   const unread = useNotifications().data?.unread ?? 0;
+  const unreadMessages = useUnreadMessages().data?.count ?? 0;
   const leases = useHomeLease();
   const lease = leases.offers[0] ?? leases.home;
   const toWrite = useMyReviews().data?.pending.length ?? 0;
@@ -33,6 +35,7 @@ export default function Me() {
   const openEnquiries = enquiries.filter((e) => e.status !== "REJECTED" && e.status !== "CLOSED").length;
 
   const rental: { icon: LucideIcon; label: string; hint?: string; href: Href }[] = [
+    { icon: MessagesSquare, label: "Messages", hint: unreadMessages ? `${unreadMessages} new` : undefined, href: "/messages" },
     { icon: ShieldCheck, label: "HomeTrust score", hint: score ? String(score.score) : undefined, href: "/hometrust" },
     ...(lease
       ? [{ icon: FileText, label: "My lease", hint: leases.offers[0] ? "To review" : lease.property.title, href: `/lease/${lease.id}` as Href }]
