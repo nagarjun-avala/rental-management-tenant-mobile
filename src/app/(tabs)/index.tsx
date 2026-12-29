@@ -167,6 +167,7 @@ function breakdown(i: InvoiceDTO) {
   if (i.kind === "DEPOSIT") return `Deposit ${formatINR(i.depositPaise)}`;
   const parts = [`Rent ${formatINR(i.rentPaise)}`];
   if (i.maintenancePaise) parts.push(`maintenance ${formatINR(i.maintenancePaise)}`);
+  if (i.utilitiesPaise) parts.push(`bills ${formatINR(i.utilitiesPaise)}`);
   if (i.lateFeePaise) parts.push(`late fee ${formatINR(i.lateFeePaise)}`);
   if (i.creditPaise) parts.push(`credit −${formatINR(i.creditPaise)}`);
   return parts.join(" + ").replace("+ credit", "· credit");
@@ -270,7 +271,7 @@ type Attention = { key: string; icon: LucideIcon; tone: "accent" | "info" | "war
 function attentionItems(offers: LeaseDTO[], invoices: InvoiceDTO[], tickets: TicketDTO[]): Attention[] {
   const out: Attention[] = [];
   for (const l of offers)
-    out.push({ key: `lease-${l.id}`, icon: FileText, tone: "accent", title: "Lease ready to review", sub: `${l.property.title} · ${l.owner.name}`, href: `/lease/${l.id}` });
+    out.push({ key: `lease-${l.id}`, icon: FileText, tone: "accent", title: l.renewedFromId ? "Lease renewal ready to review" : "Lease ready to review", sub: `${l.property.title} · ${l.owner.name}`, href: `/lease/${l.id}` });
   for (const i of invoices.filter((x) => x.displayStatus === "OVERDUE"))
     out.push({ key: `inv-${i.id}`, icon: CalendarDays, tone: "bad", title: `${invoiceTitle(i)} is overdue`, sub: `${formatINR(i.outstandingPaise)} · due ${shortDate(i.dueDate)}`, href: "/rent" });
   for (const t of tickets.filter((x) => x.status === "FIXED"))

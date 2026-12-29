@@ -48,7 +48,8 @@ export async function applySession(r: AuthResponse) {
   useSession.getState().setSignedIn(r.accessToken, r.user);
 }
 
-async function clearSession() {
+/** Forgets this phone's session without telling the server (it already ended it, e.g. the account was closed). */
+export async function clearSession() {
   await saveRefreshToken(null);
   useSession.getState().setSignedOut();
 }
@@ -86,6 +87,12 @@ export function refreshSession(): Promise<boolean> {
   return refreshing;
 }
 
+/** Starts the session restore again ("Try again" on the launch screen), not waiting for a request that may hang. */
+export function restartSessionRestore(): Promise<boolean> {
+  refreshing = null;
+  return refreshSession();
+}
+
 export async function api<T>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
   const { json, ...rest } = init;
   const req: RequestInit = {
@@ -101,9 +108,9 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
   return (await res.json()) as T;
 }
 
-/** A file from the API (a PDF), with the same sign-in refresh as api(). */
-export async function apiFile(path: string): Promise<ArrayBuffer> {
-  const init: RequestInit = { headers: { Accept: "application/pdf" } };
+/** A file from the API (a PDF by default), with the same sign-in refresh as api(). */
+export async function apiFile(path: string, accept = "application/pdf"): Promise<ArrayBuffer> {
+  const init: RequestInit = { headers: { Accept: accept } };
   let res = await raw(path, init);
   if (res.status === 401 && (await refreshSession())) res = await raw(path, init);
   if (!res.ok) throw await toError(res);

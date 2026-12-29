@@ -12,7 +12,7 @@ import { Skeleton } from "@/components/skeleton";
 import { TabHeader } from "@/components/tab-header";
 import { Button, Card, Screen } from "@/components/ui";
 import { invoiceTitle, shortDate } from "@/lib/format";
-import { useHomeLease, useInvoices } from "@/lib/queries";
+import { useHomeLease, useInvoices, useUtilityBills } from "@/lib/queries";
 import { usePalette } from "@/theme/colors";
 
 const DAY = 86_400_000;
@@ -29,6 +29,8 @@ export default function Rent() {
   const qc = useQueryClient();
   const lease = useHomeLease();
   const invoices = useInvoices(lease.home?.id);
+  const bills = useUtilityBills(lease.home && lease.home.status !== "ENDED" ? lease.home.id : undefined);
+  const waiting = (bills.data?.items ?? []).filter((b) => !b.invoiceId);
   const [refreshing, setRefreshing] = useState(false);
   const [tab, setTab] = useState<Tab>("invoices");
 
@@ -78,6 +80,17 @@ export default function Rent() {
               <Statement lease={lease.home} />
             ) : (
               <>
+                {waiting.length ? (
+                  <Card className="mb-3 gap-1.5">
+                    <Text className="font-jk-700 text-[14px] text-fg">On your next rent invoice</Text>
+                    {waiting.map((b) => (
+                      <View key={b.id} className="flex-row justify-between gap-3">
+                        <Text className="flex-1 font-jk-500 text-[13px] text-muted">{b.label}</Text>
+                        <Text className="font-jk-600 text-[13px] text-fg">{formatINR(b.amountPaise)}</Text>
+                      </View>
+                    ))}
+                  </Card>
+                ) : null}
                 {open.length ? (
                   open.map((i) => <DueCard key={i.id} invoice={i} />)
                 ) : (
@@ -159,6 +172,16 @@ function DueCard({ invoice: i }: { invoice: InvoiceDTO }) {
           <Text className="font-jk-500 text-[13px] text-muted">Pay to {i.owner.name}</Text>
         </View>
       </View>
+      {i.utilities.length ? (
+        <View className="mt-2 gap-1">
+          {i.utilities.map((b) => (
+            <View key={b.id} className="flex-row justify-between gap-3">
+              <Text className="flex-1 font-jk-500 text-[13px] text-muted">Includes {b.label}</Text>
+              <Text className="font-jk-600 text-[13px] text-fg">{formatINR(b.amountPaise)}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
       {i.lateFeePaise ? <Text className="mt-1 font-jk-600 text-[13px] text-bad">Includes {formatINR(i.lateFeePaise)} late fee</Text> : null}
       {i.pendingPaise > 0 ? (
         <View className="mt-3 flex-row items-center gap-2 rounded-xl bg-info-bg px-3 py-2.5">

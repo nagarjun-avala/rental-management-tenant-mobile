@@ -126,6 +126,12 @@ export default function LeaseScreen() {
               </View>
             </Card>
 
+            {l.renewedFromId ? <Banner tone="info">{`This renews your earlier lease.${l.depositCarried || l.status === "PENDING_TENANT" ? " A deposit you've already paid carries over; only an increase is billed." : ""}`}</Banner> : null}
+            {l.renewal ? (
+              <Pressable onPress={() => router.push(`/lease/${l.renewal!.id}`)} className="active:opacity-85">
+                <Banner tone="info">{l.renewal.status === "PENDING_TENANT" ? `${l.owner.name} offered to renew this lease. Tap to review.` : "You've renewed. Tap to see the new lease, which takes over after this one ends."}</Banner>
+              </Pressable>
+            ) : null}
             {l.status === "NOTICE" && l.moveOutDate ? <Banner tone="info">{`Move-out on ${longDate(l.moveOutDate)}. Rent after that date isn't billed.`}</Banner> : null}
 
             {["ACTIVE", "NOTICE", "ENDED"].includes(l.status) ? (
@@ -173,7 +179,7 @@ export default function LeaseScreen() {
               <Button className="flex-1" variant="secondary" title="Decline" disabled={act.isPending} onPress={decline} />
               <Button className="flex-[1.6]" title="Accept lease" loading={act.isPending && act.variables?.action === "accept"} onPress={accept} />
             </View>
-          ) : l.status === "ACTIVE" ? (
+          ) : l.status === "ACTIVE" && !l.renewed && !(l.renewedFromId && l.startDate > new Date().toISOString().slice(0, 10)) ? (
             <View className="border-t border-border px-5 pt-3">
               <Button variant="secondary" title="Give notice to move out" onPress={() => setNotice(true)} />
             </View>
