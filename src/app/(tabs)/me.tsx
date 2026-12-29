@@ -1,5 +1,5 @@
 import { router, type Href } from "expo-router";
-import { BadgeCheck, Bell, ChevronRight, CircleCheck, FileText, Lock, LogOut, MessageCircle, MessagesSquare, Settings, ShieldCheck, Star, UserRound, type LucideIcon } from "lucide-react-native";
+import { BadgeCheck, Bell, ChevronRight, CircleCheck, FileText, Lock, LogOut, MessageCircle, MessagesSquare, Search, Settings, ShieldCheck, Star, UserRound, type LucideIcon } from "lucide-react-native";
 import { useState } from "react";
 import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { BADGE_LABELS } from "@/contracts";
@@ -10,6 +10,7 @@ import { useKyc, useNotifications } from "@/lib/account";
 import { logout } from "@/lib/api";
 import { unregisterPush } from "@/lib/push";
 import { useSentEnquiries } from "@/lib/listings";
+import { useSavedSearches } from "@/lib/saved-searches";
 import { useUnreadMessages } from "@/lib/messages";
 import { useMyReviews } from "@/lib/lease";
 import { useHomeLease, useMyScore } from "@/lib/queries";
@@ -27,6 +28,7 @@ export default function Me() {
   const leases = useHomeLease();
   const lease = leases.offers[0] ?? leases.home;
   const toWrite = useMyReviews().data?.pending.length ?? 0;
+  const alertsOn = (useSavedSearches().data?.items ?? []).filter((s) => s.alerts).length;
   const [signingOut, setSigningOut] = useState(false);
 
   const steps = kyc?.steps ?? [];
@@ -43,6 +45,7 @@ export default function Me() {
     { icon: Star, label: "Reviews", hint: toWrite ? `${toWrite} to write` : undefined, href: "/reviews" },
     { icon: BadgeCheck, label: "Verification", hint: steps.length ? `${done} of ${steps.length}` : undefined, href: "/verification" },
     { icon: MessageCircle, label: "My enquiries", hint: enquiries.length ? (openEnquiries ? `${openEnquiries} open` : String(enquiries.length)) : undefined, href: "/enquiries" },
+    { icon: Search, label: "Saved searches", hint: alertsOn ? `${alertsOn} with alerts` : undefined, href: "/saved-searches" },
   ];
 
   function confirmSignOut() {

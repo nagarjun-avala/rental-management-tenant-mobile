@@ -77,6 +77,7 @@ export default function RootLayout() {
                   <Stack.Screen name="messages/index" />
                   <Stack.Screen name="messages/[id]" />
                   <Stack.Screen name="enquiries" />
+                  <Stack.Screen name="saved-searches" />
                   <Stack.Screen name="lease/[id]" />
                   <Stack.Screen name="reviews" />
                   <Stack.Screen name="settings" />
