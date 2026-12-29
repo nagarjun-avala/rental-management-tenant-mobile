@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import type { LucideIcon } from "lucide-react-native";
-import { BadgeCheck, Bell, CalendarDays, ChevronLeft, CircleCheck, FileText, MessageCircle, Star, TrendingUp, Wrench } from "lucide-react-native";
+import { BadgeCheck, Bell, CalendarDays, ChevronLeft, CircleCheck, FileText, House, MessageCircle, Star, TrendingUp, Wrench } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import type { NotificationDTO } from "@/contracts";
@@ -102,6 +102,7 @@ function iconFor(type: string): { icon: LucideIcon; bg: string; color: "good" | 
   if (type.startsWith("kyc.")) return { icon: BadgeCheck, bg: "bg-good-bg", color: "good" };
   if (type.startsWith("review.")) return { icon: Star, bg: "bg-warn-bg", color: "warn" };
   if (type.startsWith("score.")) return { icon: TrendingUp, bg: "bg-accent", color: "accent" };
+  if (type === "search.match") return { icon: House, bg: "bg-good-bg", color: "good" };
   return { icon: Bell, bg: "bg-soft", color: "accent" };
 }
 

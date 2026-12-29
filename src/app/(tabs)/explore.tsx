@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { ArrowDownUp, Building2, CircleCheck, MapPin, Search, Star, X } from "lucide-react-native";
+import { ArrowDownUp, BellPlus, BellRing, Building2, CircleCheck, MapPin, Search, Star, X } from "lucide-react-native";
 import { useEffect, useMemo, useState } from "react";
 import { ActionSheetIOS, ActivityIndicator, Alert, FlatList, Image, Platform, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from "react-native";
 import { formatINR, label, type ListingSearchQuery, type SEARCH_SORTS } from "@/contracts";
@@ -10,6 +10,7 @@ import { Banner, Card, Screen } from "@/components/ui";
 import { reachableUrl } from "@/lib/config";
 import { useListingSearch, useSentEnquiries, type ListingCard } from "@/lib/listings";
 import { useMyScore } from "@/lib/queries";
+import { useSaveSearch } from "@/lib/saved-searches";
 import { usePalette } from "@/theme/colors";
 
 type Sort = (typeof SEARCH_SORTS)[number];
@@ -49,6 +50,10 @@ export default function Explore() {
   const search = useListingSearch(filters);
   const sent = useSentEnquiries();
   const enquired = useMemo(() => new Set((sent.data?.items ?? []).map((e) => e.listingId)), [sent.data]);
+  const save = useSaveSearch();
+  const filtersKey = JSON.stringify(filters);
+  const [savedKey, setSavedKey] = useState<string | null>(null);
+  const hasFilters = !!q || chips.size > 0;
   const items = search.data?.pages.flatMap((pg) => pg.items) ?? [];
   const total = search.data?.pages[0]?.total ?? 0;
 
@@ -69,6 +74,18 @@ export default function Explore() {
     } else {
       Alert.alert("Sort by", undefined, [...SORTS.map((s) => ({ text: s.label, onPress: () => setSort(s.key) })), { text: "Close", style: "cancel" as const }]);
     }
+  }
+
+  function saveSearch() {
+    const { sort: _sort, ...rest } = filters;
+    const name = [q && `"${q}"`, ...CHIPS.filter((c) => chips.has(c.key)).map((c) => c.label)].filter(Boolean).join(" · ") || "My search";
+    save.mutate(
+      { name: name.slice(0, 80), filters: { ...rest, kind: "RENT" }, alerts: true },
+      {
+        onSuccess: () => setSavedKey(filtersKey),
+        onError: (e) => Alert.alert("Couldn't save this search", e.message),
+      },
+    );
   }
 
   async function refresh() {
@@ -115,6 +132,18 @@ export default function Explore() {
         })}
       </ScrollView>
       {chips.has("qualify") && score.data ? <Text className="mx-1 mt-2 font-jk-500 text-[12px] text-muted">Homes whose minimum HomeTrust score is {score.data.score} or less, or that have none.</Text> : null}
+      {hasFilters ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={savedKey === filtersKey ? "Search saved with alerts" : "Save search and get alerts"}
+          disabled={save.isPending || savedKey === filtersKey}
+          onPress={saveSearch}
+          className="mt-3 flex-row items-center gap-2 self-start rounded-full border border-border bg-card px-4 py-2.5 active:opacity-80"
+        >
+          {savedKey === filtersKey ? <BellRing size={16} color={p.good} /> : <BellPlus size={16} color={p.primary} />}
+          <Text className="font-jk-700 text-[14px] text-fg">{savedKey === filtersKey ? "Saved. We'll alert you to new homes" : "Save search and get alerts"}</Text>
+        </Pressable>
+      ) : null}
       <View className="mb-3 mt-4 flex-row items-center justify-between">
         <Text className="font-jk-800 text-[15px] text-fg">{search.isLoading ? " " : `${total} ${total === 1 ? "home" : "homes"}`}</Text>
         <Pressable onPress={pickSort} hitSlop={8} className="flex-row items-center gap-1.5" accessibilityLabel="Sort">
