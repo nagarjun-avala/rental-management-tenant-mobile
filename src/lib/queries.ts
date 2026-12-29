@@ -10,17 +10,22 @@ export function useLeases() {
   return useQuery({ queryKey: ["leases", userId], queryFn: () => api<Items<LeaseDTO>>("/leases"), enabled: !!userId });
 }
 
+/** A renewal that hasn't started yet: the lease it follows is still the current one. */
+export const isUpcoming = (l: LeaseDTO) => !!l.renewedFromId && l.startDate > new Date().toISOString().slice(0, 10);
+
 /** The lease the tenant lives under now (active or serving notice). */
 export function useHomeLease() {
   const q = useLeases();
   const items = q.data?.items ?? [];
-  return { ...q, home: items.find((l) => l.status === "ACTIVE" || l.status === "NOTICE"), offers: items.filter((l) => l.status === "PENDING_TENANT") };
+  const live = items.filter((l) => l.status === "ACTIVE" || l.status === "NOTICE");
+  return { ...q, home: live.find((l) => !isUpcoming(l)) ?? live[0], offers: items.filter((l) => l.status === "PENDING_TENANT") };
 }
 
 export function useOpenInvoices(leaseId?: string) {
   return useQuery({
-    queryKey: ["invoices", leaseId, "open"],
-    queryFn: () => api<InvoiceListDTO>(`/invoices?leaseId=${leaseId}&filter=OPEN`),
+    // Not just this lease's: around a renewal the old and new lease can both have something to pay.
+    queryKey: ["invoices", "mine", "open"],
+    queryFn: () => api<InvoiceListDTO>("/invoices?filter=OPEN"),
     enabled: !!leaseId,
     select: (d): InvoiceDTO[] => [...d.items].sort((a, b) => a.dueDate.localeCompare(b.dueDate)),
   });
@@ -43,8 +48,8 @@ export function useTickets(q: { open?: boolean } = {}) {
 /** Every invoice on a lease, newest first (history and yearly totals). */
 export function useInvoices(leaseId?: string) {
   return useQuery({
-    queryKey: ["invoices", leaseId, "all"],
-    queryFn: () => api<InvoiceListDTO>(`/invoices?leaseId=${leaseId}&pageSize=100`),
+    queryKey: ["invoices", "mine", "all"],
+    queryFn: () => api<InvoiceListDTO>("/invoices?pageSize=100"),
     enabled: !!leaseId,
     select: (d): InvoiceDTO[] => [...d.items].sort((a, b) => b.periodStart.localeCompare(a.periodStart)),
   });
