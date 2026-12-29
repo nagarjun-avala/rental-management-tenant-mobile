@@ -4,9 +4,15 @@ on:
   pull_request:
     branches: [develop, main]
     # "edited" re-runs the checks when a stacked PR is moved onto develop.
-    types: [opened, synchronize, reopened, edited]
+    # ready_for_review turns auto-merge on when a draft becomes ready.
+    types: [opened, synchronize, reopened, edited, ready_for_review]
   push:
     branches: [develop, main]
+
+# Write access is only used by the last step, to turn on auto-merge for PRs into develop.
+permissions:
+  contents: write
+  pull-requests: write
 
 jobs:
   check:
@@ -14,6 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -28,3 +36,25 @@ jobs:
         env:
           CI: "1"
           EXPO_PUBLIC_API_URL: https://api.example.invalid
+      # Last step, so it only runs when everything above passed. A PR into develop is set to merge itself (merge
+      # commit) as soon as GitHub sees this check pass. A PR into main never auto-merges: releases stay a manual merge.
+      # Drafts, forks and Dependabot PRs are skipped (Dependabot gets a read-only token). To hold a PR, make it a draft.
+      - name: Auto-merge into develop
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+          DRAFT: ${{ github.event.pull_request.draft }}
+        run: |
+          if [ "$BASE" != "develop" ] || [ "$DRAFT" = "true" ]; then
+            # Make sure nothing left over (e.g. a PR moved from develop to main) can merge it by itself.
+            gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --disable-auto > /dev/null 2>&1 || true
+            echo "Not auto-merging PR #$PR (base: $BASE, draft: $DRAFT). Merge it by hand."
+            exit 0
+          fi
+          if gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --auto --merge; then
+            echo "Auto-merge is on for PR #$PR: it merges into develop once the required checks pass."
+          else
+            echo "::warning::Could not turn on auto-merge. Check that 'Allow auto-merge' is on in Settings > General and that develop requires this check."
+          fi
