@@ -1,12 +1,10 @@
 import { router } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
 import { ChevronLeft, Info, Lock, Mail } from "lucide-react-native";
 import { useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View, type TextInputInstance } from "react-native";
 import { loginSchema } from "@/contracts";
 import { Banner, Button, H1, IconButton, Muted, Screen, TextField } from "@/components/ui";
 import { ApiError, login, offlineMessage } from "@/lib/api";
-import { WEB_URL } from "@/lib/config";
 import { usePalette } from "@/theme/colors";
 
 export default function SignIn() {
@@ -76,7 +74,7 @@ export default function SignIn() {
               returnKeyType="go"
               onSubmitEditing={submit}
             />
-            <Pressable className="self-end py-1" onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}/forgot-password`)}>
+            <Pressable className="self-end py-1" onPress={() => router.push({ pathname: "/forgot-password", params: email.trim() ? { email: email.trim() } : {} })}>
               <Text className="font-jk-700 text-[14px] text-primary">Forgot password?</Text>
             </Pressable>
             <Button title="Sign in" loading={busy} onPress={submit} className="mt-2" />
