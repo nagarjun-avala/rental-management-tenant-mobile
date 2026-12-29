@@ -74,6 +74,8 @@ export default function RootLayout() {
                   <Stack.Screen name="hometrust" />
                   <Stack.Screen name="verification" />
                   <Stack.Screen name="notifications" />
+                  <Stack.Screen name="messages/index" />
+                  <Stack.Screen name="messages/[id]" />
                   <Stack.Screen name="enquiries" />
                   <Stack.Screen name="lease/[id]" />
                   <Stack.Screen name="reviews" />
