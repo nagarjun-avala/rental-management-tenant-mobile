@@ -6,6 +6,7 @@ import { Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Sh
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { formatINR, label, type ListingDTO, type VerificationBadge } from "@/contracts";
 import { Avatar } from "@/components/avatar";
+import { LeafletMap } from "@/components/leaflet-map";
 import { Skeleton } from "@/components/skeleton";
 import { Banner, Button, Card, IconButton, TextField } from "@/components/ui";
 import { reachableUrl, WEB_URL } from "@/lib/config";
@@ -189,6 +190,17 @@ export default function ListingScreen() {
                     <Text className="font-jk-600 text-[13px] text-fg">{a}</Text>
                   </View>
                 ))}
+              </View>
+            </View>
+          ) : null}
+
+          {l.property.latitude != null && l.property.longitude != null ? (
+            <View className="gap-2">
+              <Text className="font-jk-800 text-[17px] text-fg">Where it is</Text>
+              <Text className="font-jk-500 text-[13px] text-muted">The circle shows the area. The owner shares the exact address once you&apos;re in touch.</Text>
+              {/* Not touchable, so the page still scrolls over it. */}
+              <View pointerEvents="none" className="h-48 overflow-hidden rounded-card border border-border">
+                <LeafletMap mode="area" center={{ latitude: l.property.latitude, longitude: l.property.longitude, zoom: 14 }} />
               </View>
             </View>
           ) : null}
