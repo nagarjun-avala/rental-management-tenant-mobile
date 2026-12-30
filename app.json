@@ -61,6 +61,12 @@
           "icon": "./assets/images/android-icon-monochrome.png",
           "color": "#5046e5"
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "HomeLedger uses your location to show homes near you on the map."
+        }
       ]
     ],
     "experiments": {
