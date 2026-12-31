@@ -402,7 +402,7 @@ function EnquirySheet({ listing: l, visible, onClose }: { listing: ListingDTO; v
                         onPress={() => setOffer(v)}
                         accessibilityRole="radio"
                         accessibilityState={{ checked: offer === v }}
-                        className={`rounded-full border px-3.5 py-2 ${offer === v ? "border-primary bg-accent" : "border-border"}`}
+                        className={`rounded-full border px-3.5 py-2 ${offer === v ? "border-primary bg-accent" : "border-border bg-card"}`}
                       >
                         <Text className={`font-jk-700 text-[13px] ${offer === v ? "text-accent-fg" : "text-fg"}`}>{t}</Text>
                       </Pressable>

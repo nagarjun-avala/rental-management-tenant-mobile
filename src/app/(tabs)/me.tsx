@@ -125,7 +125,7 @@ function Section({ title }: { title: string }) {
 function Row({ icon: Icon, label, hint, last, onPress }: { icon: LucideIcon; label: string; hint?: string; last?: boolean; onPress: () => void }) {
   const p = usePalette();
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} className={`flex-row items-center gap-4 py-3.5 active:opacity-80 ${last ? "" : "border-b border-border"}`}>
+    <Pressable accessibilityRole="button" onPress={onPress} className={`flex-row items-center gap-4 py-3.5 active:opacity-80 border-border ${last ? "" : "border-b"}`}>
       <View className="h-10 w-10 items-center justify-center rounded-xl bg-accent">
         <Icon size={20} color={p.accentFg} />
       </View>

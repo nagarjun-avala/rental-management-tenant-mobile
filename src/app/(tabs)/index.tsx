@@ -294,7 +294,7 @@ function AttentionRow({ icon: Icon, tone, title, sub, href, last }: Attention & 
   const color = { accent: p.accentFg, info: p.info, warn: p.warn, bad: p.bad }[tone];
   const bg = { accent: "bg-accent", info: "bg-info-bg", warn: "bg-warn-bg", bad: "bg-bad-bg" }[tone];
   return (
-    <Pressable onPress={() => router.navigate(href)} className={`flex-row items-center gap-4 py-3.5 active:opacity-80 ${last ? "" : "border-b border-border"}`}>
+    <Pressable onPress={() => router.navigate(href)} className={`flex-row items-center gap-4 py-3.5 active:opacity-80 border-border ${last ? "" : "border-b"}`}>
       <View className={`h-11 w-11 items-center justify-center rounded-xl ${bg}`}>
         <Icon size={20} color={color} />
       </View>

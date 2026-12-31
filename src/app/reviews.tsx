@@ -40,7 +40,7 @@ export default function Reviews() {
               accessibilityRole="tab"
               accessibilityState={{ selected: tab === key }}
               onPress={() => setTab(key)}
-              className={`flex-1 items-center rounded-xl py-2.5 ${tab === key ? "bg-card shadow-sm shadow-navy/10" : ""}`}
+              className={`flex-1 items-center rounded-xl py-2.5 ${tab === key ? "bg-card shadow-sm shadow-navy/10" : "bg-soft shadow-none"}`}
             >
               <Text className={`font-jk-700 text-[14px] ${tab === key ? "text-fg" : "text-muted"}`}>{text}</Text>
             </Pressable>

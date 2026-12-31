@@ -114,7 +114,7 @@ function ReceiptRow({ receipt: it, last, busy, onPress }: { receipt: ReceiptDTO;
       accessibilityRole="button"
       accessibilityLabel={`Download receipt for ${month}`}
       onPress={onPress}
-      className={`flex-row items-center gap-4 py-3.5 ${last ? "" : "border-b border-border"}`}
+      className={`flex-row items-center gap-4 py-3.5 border-border ${last ? "" : "border-b"}`}
     >
       <View className="h-11 w-11 items-center justify-center rounded-xl bg-good-bg">
         <ReceiptText size={20} color={p.good} />

@@ -244,7 +244,7 @@ function NoticeSheet({ lease: l, visible, onClose }: { lease: LeaseDTO; visible:
                 onPress={() => setDate(d)}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: date === d }}
-                className={`rounded-full border px-3.5 py-2 ${date === d ? "border-primary bg-accent" : "border-border"}`}
+                className={`rounded-full border px-3.5 py-2 ${date === d ? "border-primary bg-accent" : "border-border bg-card"}`}
               >
                 <Text className={`font-jk-700 text-[14px] ${date === d ? "text-accent-fg" : "text-fg"}`}>
                   {longDate(d)}

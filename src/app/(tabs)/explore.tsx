@@ -188,7 +188,7 @@ export default function Explore() {
                 accessibilityState={{ selected: on }}
                 accessibilityLabel={v === "list" ? "Show as list" : "Show on map"}
                 onPress={() => setView(v)}
-                className={`flex-row items-center gap-1.5 rounded-full px-3 py-1.5 ${on ? "bg-fg" : ""}`}
+                className={`flex-row items-center gap-1.5 rounded-full px-3 py-1.5 ${on ? "bg-fg" : "bg-card"}`}
               >
                 <Icon size={14} color={on ? p.bg : p.muted} />
                 <Text className={`font-jk-700 text-[13px] ${on ? "text-bg" : "text-muted"}`}>{v === "list" ? "List" : "Map"}</Text>
