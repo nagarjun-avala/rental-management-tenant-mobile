@@ -14,6 +14,7 @@ import { invoiceTitle, shortDate } from "@/lib/format";
 import { useNotifications } from "@/lib/account";
 import { useHomeLease, useMyScore, useOpenInvoices, useTickets } from "@/lib/queries";
 import { useSession } from "@/lib/session";
+import { NewYear2027 } from "@/components/new-year-2027";
 import { usePalette } from "@/theme/colors";
 
 function greeting(d = new Date()) {
@@ -55,6 +56,8 @@ export default function Home() {
             <Avatar name={user?.name ?? ""} />
           </View>
         </View>
+
+        <NewYear2027 message="Wishing you a happy home and a great year ahead." />
 
         {lease.isLoading ? (
           <Skeleton className="h-56 rounded-hero" />

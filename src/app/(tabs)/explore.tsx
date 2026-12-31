@@ -1,14 +1,15 @@
 import { router } from "expo-router";
 import * as Location from "expo-location";
-import { ArrowDownUp, BellPlus, BellRing, Building2, CircleCheck, Crosshair, List, Map as MapIcon, MapPin, Search, Star, X } from "lucide-react-native";
+import { ArrowDownUp, BellPlus, BellRing, Building2, CircleCheck, Crosshair, Heart, List, Map as MapIcon, MapPin, Search, Star, X } from "lucide-react-native";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ActionSheetIOS, ActivityIndicator, Alert, FlatList, Image, Platform, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from "react-native";
 import { formatINR, label, MAP_PIN_LIMIT, type ListingSearchQuery, type MapPinDTO, type SEARCH_SORTS } from "@/contracts";
 import { LeafletMap, type LeafletMapHandle, type MapBounds, type MapPin as LeafletPin } from "@/components/leaflet-map";
 import { ComingSoon } from "@/components/coming-soon";
 import { Skeleton } from "@/components/skeleton";
+import { HeartButton } from "@/components/heart-button";
 import { TabHeader } from "@/components/tab-header";
-import { Banner, Card, Screen } from "@/components/ui";
+import { Banner, Card, IconButton, Screen } from "@/components/ui";
 import { reachableUrl } from "@/lib/config";
 import { useListingMap, useListingSearch, useSentEnquiries, type ListingCard } from "@/lib/listings";
 import { useMyScore } from "@/lib/queries";
@@ -125,7 +126,7 @@ export default function Explore() {
 
   const header = (
     <View>
-      <TabHeader title="Find a home" />
+      <TabHeader title="Find a home" right={<IconButton icon={Heart} label="Saved homes" onPress={() => router.push("/saved-homes")} />} />
       <View className="h-14 flex-row items-center gap-3 rounded-field border border-input bg-card px-4">
         <Search size={20} color={p.muted} />
         <TextInput
@@ -377,6 +378,9 @@ function ListingCardView({ l, enquired }: { l: ListingCard; enquired: boolean })
               <Text className="font-jk-700 text-[13px] text-good">Enquiry sent</Text>
             </View>
           ) : null}
+          <View className="absolute right-3 top-3">
+            <HeartButton listingId={l.id} />
+          </View>
           {l.property.photos.length > 1 ? (
             <View className="absolute bottom-3 left-3 rounded-full bg-navy/70 px-2.5 py-1">
               <Text className="font-jk-700 text-[12px] text-white">1 / {l.property.photos.length}</Text>
