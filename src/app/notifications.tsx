@@ -113,7 +113,7 @@ function NoticeRow({ n, first, onPress }: { n: NotificationDTO; first: boolean; 
   const color = { good: p.good, info: p.info, accent: p.accentFg, warn: p.warn, bad: p.bad }[ui.color];
   const when = whenLabel(n.createdAt);
   return (
-    <Pressable onPress={onPress} className={`flex-row gap-3.5 px-4 py-3.5 active:opacity-80 ${first ? "" : "border-t border-border"}`}>
+    <Pressable onPress={onPress} className={`flex-row gap-3.5 px-4 py-3.5 active:opacity-80 border-border ${first ? "" : "border-t"}`}>
       <View className={`h-11 w-11 items-center justify-center rounded-2xl ${ui.bg}`}>
         <Icon size={20} color={color} />
       </View>

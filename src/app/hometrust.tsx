@@ -108,7 +108,7 @@ export default function HomeTrust() {
               <Text className="px-1 font-jk-800 text-[18px] text-fg">Recent changes</Text>
               <Card flush>
                 {events.data.items.slice(0, 10).map((e, i) => (
-                  <View key={e.id} className={`flex-row items-center gap-3 px-4 py-3 ${i ? "border-t border-border" : ""}`}>
+                  <View key={e.id} className={`flex-row items-center gap-3 px-4 py-3 border-border ${i ? "border-t" : ""}`}>
                     <View className="flex-1">
                       <Text className={`font-jk-600 text-[14px] ${e.voidedAt ? "text-muted line-through" : "text-fg"}`} numberOfLines={2}>
                         {e.reason}

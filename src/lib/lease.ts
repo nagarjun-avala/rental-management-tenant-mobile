@@ -34,6 +34,12 @@ export function useMyReviews() {
   return useQuery({ queryKey: ["reviews", "me", userId], queryFn: () => api<MyReviewsDTO>("/reviews/me"), enabled: !!userId });
 }
 
+/** The repair rating still to write for this ticket, if any. */
+export function usePendingTicketReview(ticketId?: string) {
+  const r = useMyReviews();
+  return ticketId ? r.data?.pending.find((p) => p.kind === "TICKET" && p.ticketId === ticketId) : undefined;
+}
+
 export function useSubmitReview(onDone: () => void) {
   const qc = useQueryClient();
   return useMutation({
