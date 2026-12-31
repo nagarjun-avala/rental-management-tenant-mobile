@@ -8,6 +8,7 @@ import { formatINR, label, type ListingDTO, type VerificationBadge } from "@/con
 import { Avatar } from "@/components/avatar";
 import { LeafletMap } from "@/components/leaflet-map";
 import { Skeleton } from "@/components/skeleton";
+import { HeartButton } from "@/components/heart-button";
 import { Banner, Button, Card, IconButton, TextField } from "@/components/ui";
 import { reachableUrl, WEB_URL } from "@/lib/config";
 import { listedAgo, longDate, useListing, useSendEnquiry, useSentEnquiries } from "@/lib/listings";
@@ -97,6 +98,7 @@ export default function ListingScreen() {
             <IconButton icon={ChevronLeft} label="Back" onPress={() => router.back()} />
             <View className="flex-1" />
             <IconButton icon={Share2} label="Share" onPress={share} />
+            {l.status === "ACTIVE" ? <HeartButton listingId={l.id} variant="header" /> : null}
           </View>
           {photos.length > 1 ? (
             <View className="absolute bottom-8 right-5 flex-row items-center gap-1.5 rounded-full bg-navy/75 px-3 py-1.5">
