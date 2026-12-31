@@ -1,17 +1,31 @@
 import { router, useLocalSearchParams } from "expo-router";
 import type { LucideIcon } from "lucide-react-native";
-import { Ban, Calendar, CheckCheck, ChevronLeft, CircleCheck, Ellipsis, ImagePlus, RotateCcw, SendHorizontal, ShieldAlert, TriangleAlert, Wrench } from "lucide-react-native";
+import { Ban, Calendar, CheckCheck, ChevronLeft, CircleCheck, Ellipsis, ImagePlus, Receipt, RotateCcw, SendHorizontal, ShieldAlert, Star, TriangleAlert, Wrench } from "lucide-react-native";
 import { useRef, useState } from "react";
 import { ActionSheetIOS, Alert, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View, type ScrollViewInstance } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { maintenanceLabel, type TicketDTO, type TicketEventDTO } from "@/contracts";
+import { formatINR, maintenanceLabel, type ExpenseDTO, type TicketDTO, type TicketEventDTO } from "@/contracts";
 import { Avatar } from "@/components/avatar";
 import { Pill } from "@/components/pill";
 import { Skeleton } from "@/components/skeleton";
 import { Banner, Button, Card, IconButton, Screen } from "@/components/ui";
 import { reachableUrl } from "@/lib/config";
 import { shortDate } from "@/lib/format";
-import { CATEGORY_UI, STATUS_UI, isOpenTicket, urgencyTone, useAddPhotos, useComment, useEscalate, useTicket, useTicketAction } from "@/lib/repairs";
+import { usePendingTicketReview } from "@/lib/lease";
+import {
+  CATEGORY_UI,
+  EXPENSE_UI,
+  STATUS_UI,
+  isOpenTicket,
+  urgencyTone,
+  useAddPhotos,
+  useComment,
+  useEscalate,
+  useExpenses,
+  useTicket,
+  useTicketAction,
+  useWithdrawBill,
+} from "@/lib/repairs";
 import { useSession } from "@/lib/session";
 import { usePalette } from "@/theme/colors";
 
@@ -36,6 +50,11 @@ export default function TicketScreen() {
   const action = useTicketAction(id);
   const escalate = useEscalate(id);
   const addPhotos = useAddPhotos(t);
+  const expenses = useExpenses(t?.leaseId);
+  const bills = (expenses.data?.items ?? []).filter((e) => e.ticketId === id);
+  const withdraw = useWithdrawBill();
+  const toRate = usePendingTicketReview(t?.status === "CONFIRMED" ? id : undefined);
+  const claimBill = () => router.push(`/repair/bill?ticketId=${id}`);
 
   const open = t ? isOpenTicket(t) : false;
   const closed = t ? t.status === "CONFIRMED" || t.status === "CANCELLED" : true;
@@ -68,7 +87,8 @@ export default function TicketScreen() {
     setAsk(null);
   }
 
-  const err = comment.error ?? action.error ?? addPhotos.error;
+  const err = comment.error ?? action.error ?? addPhotos.error ?? withdraw.error;
+  const canClaim = !!t && t.status !== "CANCELLED" && !bills.some((b) => b.status !== "WITHDRAWN" && b.status !== "REJECTED");
 
   return (
     <Screen edges={["top", "bottom"]}>
@@ -147,7 +167,10 @@ export default function TicketScreen() {
                       <Text className="flex-1 font-jk-800 text-[15px] text-fg">Not fixed by {shortDate(t.resolveDueAt)}</Text>
                     </View>
                     <Text className="font-jk-500 text-[13px] text-muted">You can repair it yourself and claim the bill from your rent, or ask HomeLedger to step in.</Text>
-                    <Button variant="secondary" icon={ShieldAlert} title="Ask HomeLedger" onPress={() => setAsk(ASKS.escalate)} />
+                    <View className="flex-row gap-2.5">
+                      {canClaim ? <Button className="flex-1" icon={Receipt} title="Claim bill" onPress={claimBill} /> : null}
+                      <Button className="flex-1" variant="secondary" icon={ShieldAlert} title="Ask HomeLedger" onPress={() => setAsk(ASKS.escalate)} />
+                    </View>
                   </Card>
                 ) : (
                   <Card className="gap-1">
@@ -156,8 +179,36 @@ export default function TicketScreen() {
                       <Text className="font-jk-700 text-[13px] text-muted">{daysLeft(t.resolveDueAt)}</Text>
                     </View>
                     <Text className="font-jk-500 text-[13px] text-muted">Repair it yourself, keep the bill, and claim it as credit on your next rent.</Text>
+                    {canClaim ? (
+                      <Pressable accessibilityRole="button" onPress={claimBill} hitSlop={6} className="mt-1.5 flex-row items-center gap-1.5 self-start">
+                        <Receipt size={16} color={p.primary} />
+                        <Text className="font-jk-700 text-[14px] text-primary">I paid for a repair, claim the bill</Text>
+                      </Pressable>
+                    ) : null}
                   </Card>
                 )
+              ) : null}
+
+              {toRate ? (
+                <Card className="flex-row items-center gap-3">
+                  <View className="h-11 w-11 items-center justify-center rounded-2xl bg-warn-bg">
+                    <Star size={20} color={p.warn} />
+                  </View>
+                  <View className="flex-1">
+                    <Text className="font-jk-800 text-[15px] text-fg">How did {toRate.ratee.name.split(" ")[0]} handle it?</Text>
+                    <Text className="font-jk-500 text-[13px] text-muted">Rate this repair by {shortDate(toRate.closesAt)}</Text>
+                  </View>
+                  <Button title="Rate" className="px-1" onPress={() => router.push("/reviews")} />
+                </Card>
+              ) : null}
+
+              {bills.length ? <Bills bills={bills} onWithdraw={(b) => confirmWithdraw(b, () => withdraw.mutate(b.id))} busy={withdraw.isPending} /> : null}
+
+              {closed && t.status === "CONFIRMED" && canClaim ? (
+                <Pressable accessibilityRole="button" onPress={claimBill} hitSlop={6} className="flex-row items-center justify-center gap-1.5 py-1">
+                  <Receipt size={16} color={p.primary} />
+                  <Text className="font-jk-700 text-[14px] text-primary">Paid for this repair yourself? Claim the bill</Text>
+                </Pressable>
               ) : null}
 
               {err ? <Banner tone="bad">{err.message}</Banner> : null}
@@ -201,6 +252,51 @@ export default function TicketScreen() {
         </Pressable>
       </Modal>
     </Screen>
+  );
+}
+
+function confirmWithdraw(b: ExpenseDTO, run: () => void) {
+  Alert.alert("Withdraw this bill?", `${b.number} for ${formatINR(b.amountPaise)} goes back to you. You can send it again later.`, [
+    { text: "Keep it", style: "cancel" },
+    { text: "Withdraw", style: "destructive", onPress: run },
+  ]);
+}
+
+/** Bills the tenant claimed for this repair, with where each one stands. */
+function Bills({ bills, onWithdraw, busy }: { bills: ExpenseDTO[]; onWithdraw: (b: ExpenseDTO) => void; busy: boolean }) {
+  const p = usePalette();
+  return (
+    <Card flush>
+      {bills.map((b, i) => {
+        const ui = EXPENSE_UI[b.status];
+        const partly = b.status === "PARTLY_APPROVED";
+        return (
+          <View key={b.id} className={`gap-2 px-4 py-3.5 border-border ${i ? "border-t" : ""}`}>
+            <View className="flex-row items-center gap-3">
+              <View className="h-11 w-11 items-center justify-center rounded-2xl bg-accent">
+                <Receipt size={20} color={p.accentFg} />
+              </View>
+              <View className="flex-1">
+                <Text className="font-jk-700 text-[15px] text-fg" numberOfLines={1}>
+                  {formatINR(partly ? b.approvedPaise : b.amountPaise)} {partly ? `of ${formatINR(b.amountPaise)}` : "repair bill"}
+                </Text>
+                <Text className="font-jk-500 text-[12px] text-muted" numberOfLines={2}>
+                  {b.number} · paid {shortDate(b.paidOn)}
+                  {b.status === "PENDING" ? ` · answer due ${shortDate(b.reviewDueAt)}` : ""}
+                </Text>
+              </View>
+              <Pill tone={ui.tone}>{b.autoApproved ? "Auto-approved" : ui.label}</Pill>
+            </View>
+            {b.reviewNote ? <Text className="font-jk-500 text-[13px] text-muted">{`Owner: "${b.reviewNote}"`}</Text> : null}
+            {b.status === "PENDING" ? (
+              <Pressable accessibilityRole="button" disabled={busy} onPress={() => onWithdraw(b)} hitSlop={6} className="self-start">
+                <Text className="font-jk-700 text-[13px] text-muted">Withdraw</Text>
+              </Pressable>
+            ) : null}
+          </View>
+        );
+      })}
+    </Card>
   );
 }
 
