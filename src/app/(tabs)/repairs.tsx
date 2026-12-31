@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/skeleton";
 import { TabHeader } from "@/components/tab-header";
 import { Card, Screen } from "@/components/ui";
 import { shortDate } from "@/lib/format";
+import { useMyReviews } from "@/lib/lease";
 import { useHomeLease, useTickets } from "@/lib/queries";
 import { CATEGORY_UI, isOpenTicket, ticketStep, useDisputes } from "@/lib/repairs";
 import { usePalette } from "@/theme/colors";
@@ -57,7 +58,7 @@ export default function Repairs() {
               accessibilityRole="tab"
               accessibilityState={{ selected: tab === key }}
               onPress={() => setTab(key)}
-              className={`flex-1 items-center rounded-xl py-2.5 ${tab === key ? "bg-card shadow-sm shadow-navy/10" : ""}`}
+              className={`flex-1 items-center rounded-xl py-2.5 ${tab === key ? "bg-card shadow-sm shadow-navy/10" : "bg-soft shadow-none"}`}
             >
               <Text className={`font-jk-700 text-[14px] ${tab === key ? "text-fg" : "text-muted"}`}>{label}</Text>
             </Pressable>
@@ -188,6 +189,8 @@ function OpenCard({ t }: { t: TicketDTO }) {
 
 function ClosedList({ items }: { items: TicketDTO[] }) {
   const p = usePalette();
+  const reviews = useMyReviews();
+  const toRate = new Set((reviews.data?.pending ?? []).flatMap((r) => (r.kind === "TICKET" && r.ticketId ? [r.ticketId] : [])));
   return (
     <Card flush>
       {items.map((t, i) => {
@@ -198,7 +201,7 @@ function ClosedList({ items }: { items: TicketDTO[] }) {
           <Pressable
             key={t.id}
             onPress={() => router.push(`/repair/${t.id}`)}
-            className={`flex-row items-center gap-3.5 px-4 py-3.5 active:opacity-80 ${i ? "border-t border-border" : ""}`}
+            className={`flex-row items-center gap-3.5 px-4 py-3.5 active:opacity-80 border-border ${i ? "border-t" : ""}`}
           >
             <View className={`h-12 w-12 items-center justify-center rounded-2xl ${cancelled ? "bg-soft" : "bg-good-bg"}`}>
               <Icon size={22} color={cancelled ? p.muted : p.good} />
@@ -209,7 +212,7 @@ function ClosedList({ items }: { items: TicketDTO[] }) {
               </Text>
               <Text className="font-jk-500 text-[13px] text-muted">{when}</Text>
             </View>
-            {t.expenseIds.length ? <Pill tone="good">Bill claimed</Pill> : <ChevronRight size={20} color={p.muted} />}
+            {toRate.has(t.id) ? <Pill tone="warn">Rate</Pill> : t.expenseIds.length ? <Pill tone="good">Bill claimed</Pill> : <ChevronRight size={20} color={p.muted} />}
           </Pressable>
         );
       })}
@@ -221,7 +224,7 @@ function DisputeList({ items }: { items: DisputeDTO[] }) {
   return (
     <Card flush>
       {items.map((d, i) => (
-        <View key={d.id} className={`gap-1 px-4 py-3.5 ${i ? "border-t border-border" : ""}`}>
+        <View key={d.id} className={`gap-1 px-4 py-3.5 border-border ${i ? "border-t" : ""}`}>
           <View className="flex-row items-center justify-between gap-2">
             <Text className="flex-1 font-jk-700 text-[16px] text-fg" numberOfLines={1}>
               {d.subjectLabel}

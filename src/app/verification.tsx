@@ -96,7 +96,7 @@ export default function Verification() {
                         ? (s.note ?? "Not accepted. Upload a clearer one.")
                         : (s.note ?? ui.hint);
                 return (
-                  <Pressable key={s.key} onPress={() => openStep(s)} className={`flex-row items-center gap-3.5 px-4 py-4 active:opacity-80 ${i ? "border-t border-border" : ""}`}>
+                  <Pressable key={s.key} onPress={() => openStep(s)} className={`flex-row items-center gap-3.5 px-4 py-4 active:opacity-80 border-border ${i ? "border-t" : ""}`}>
                     <View className={`h-12 w-12 items-center justify-center rounded-2xl ${s.status === "DONE" ? "bg-good-bg" : s.status === "PENDING" ? "bg-warn-bg" : "bg-accent"}`}>
                       <Icon size={22} color={s.status === "DONE" ? p.good : s.status === "PENDING" ? p.warn : p.accentFg} />
                     </View>
@@ -130,7 +130,7 @@ export default function Verification() {
                 </View>
                 <Card flush>
                   {k.references.map((r, i) => (
-                    <View key={r.id} className={`flex-row items-center gap-3.5 px-4 py-3.5 ${i ? "border-t border-border" : ""}`}>
+                    <View key={r.id} className={`flex-row items-center gap-3.5 px-4 py-3.5 border-border ${i ? "border-t" : ""}`}>
                       <Avatar name={r.name} size={44} />
                       <View className="flex-1">
                         <Text className="font-jk-700 text-[16px] text-fg">{r.name}</Text>
@@ -147,7 +147,7 @@ export default function Verification() {
                     </View>
                   ))}
                   {k.references.filter((r) => r.status !== "DECLINED").length < 2 ? (
-                    <Pressable onPress={() => setAddingRef(true)} className={`flex-row items-center gap-3.5 px-4 py-3.5 active:opacity-80 ${k.references.length ? "border-t border-border" : ""}`}>
+                    <Pressable onPress={() => setAddingRef(true)} className={`flex-row items-center gap-3.5 px-4 py-3.5 active:opacity-80 border-border ${k.references.length ? "border-t" : ""}`}>
                       <View className="h-11 w-11 items-center justify-center rounded-2xl border border-dashed border-input">
                         <Plus size={20} color={p.muted} />
                       </View>
@@ -243,7 +243,7 @@ function UploadSheet({ step, onClose }: { step: KycStepDTO["key"] | null; onClos
                 }}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: t === x }}
-                className={`rounded-full border px-3.5 py-2 ${t === x ? "border-primary bg-accent" : "border-border"}`}
+                className={`rounded-full border px-3.5 py-2 ${t === x ? "border-primary bg-accent" : "border-border bg-card"}`}
               >
                 <Text className={`font-jk-700 text-[14px] ${t === x ? "text-accent-fg" : "text-fg"}`}>{KYC_DOC_INFO[x].label}</Text>
               </Pressable>

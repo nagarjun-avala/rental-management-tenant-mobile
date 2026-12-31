@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import type { LucideIcon } from "lucide-react-native";
-import { BadgeCheck, Bell, CalendarDays, ChevronLeft, CircleCheck, FileText, MessageCircle, Star, TrendingUp, Wrench } from "lucide-react-native";
+import { BadgeCheck, Bell, CalendarDays, ChevronLeft, CircleCheck, FileText, House, MessageCircle, Star, TrendingUp, Wrench } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import type { NotificationDTO } from "@/contracts";
@@ -102,6 +102,7 @@ function iconFor(type: string): { icon: LucideIcon; bg: string; color: "good" | 
   if (type.startsWith("kyc.")) return { icon: BadgeCheck, bg: "bg-good-bg", color: "good" };
   if (type.startsWith("review.")) return { icon: Star, bg: "bg-warn-bg", color: "warn" };
   if (type.startsWith("score.")) return { icon: TrendingUp, bg: "bg-accent", color: "accent" };
+  if (type === "search.match") return { icon: House, bg: "bg-good-bg", color: "good" };
   return { icon: Bell, bg: "bg-soft", color: "accent" };
 }
 
@@ -112,7 +113,7 @@ function NoticeRow({ n, first, onPress }: { n: NotificationDTO; first: boolean; 
   const color = { good: p.good, info: p.info, accent: p.accentFg, warn: p.warn, bad: p.bad }[ui.color];
   const when = whenLabel(n.createdAt);
   return (
-    <Pressable onPress={onPress} className={`flex-row gap-3.5 px-4 py-3.5 active:opacity-80 ${first ? "" : "border-t border-border"}`}>
+    <Pressable onPress={onPress} className={`flex-row gap-3.5 px-4 py-3.5 active:opacity-80 border-border ${first ? "" : "border-t"}`}>
       <View className={`h-11 w-11 items-center justify-center rounded-2xl ${ui.bg}`}>
         <Icon size={20} color={color} />
       </View>

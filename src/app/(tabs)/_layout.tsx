@@ -33,7 +33,7 @@ function TabBar({ state, navigateToTab }: BottomTabBarProps) {
             onPress={() => navigateToTab(route.key)}
             className="w-16 items-center gap-1"
           >
-            <View className={`h-8 w-14 items-center justify-center rounded-full ${focused ? "bg-accent" : ""}`}>
+            <View className={`h-8 w-14 items-center justify-center rounded-full ${focused ? "bg-accent" : "bg-card"}`}>
               <Icon size={22} color={color} />
             </View>
             <Text style={{ color }} className="font-jk-600 text-[11px]">

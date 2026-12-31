@@ -42,7 +42,7 @@ function LedgerRow({ line: l, last }: { line: StatementLineDTO; last: boolean })
   const charge = l.amountPaise > 0;
   const memo = l.memo.replace(/ · ref .*$/, "");
   return (
-    <View className={`flex-row items-start gap-3 py-3 ${last ? "" : "border-b border-border"}`}>
+    <View className={`flex-row items-start gap-3 py-3 border-border ${last ? "" : "border-b"}`}>
       <View className="w-12 pt-0.5">
         <Text className="font-jk-700 text-[13px] text-fg">{shortDate(l.date)}</Text>
         <Text className="font-jk-500 text-[11px] text-muted">{new Date(l.date).getFullYear()}</Text>

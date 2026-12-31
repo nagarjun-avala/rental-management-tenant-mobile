@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { EnquiryDTO, ListingDTO, ListingSearchQuery, Paginated } from "@/contracts";
+import type { EnquiryDTO, ListingDTO, ListingMapDTO, ListingSearchQuery, Paginated } from "@/contracts";
 import { api } from "./api";
 import { useSession } from "./session";
 
@@ -25,6 +25,17 @@ export function useListingSearch(f: ListingSearchQuery) {
     initialPageParam: 1,
     queryFn: ({ pageParam }) => api<Paginated<ListingCard>>(`/listings?${toQuery({ ...f, kind: "RENT", page: pageParam, pageSize: PAGE_SIZE })}`),
     getNextPageParam: (last) => (last.page * last.pageSize < last.total ? last.page + 1 : undefined),
+  });
+}
+
+/** Map pins for the same filters (the list's page size and page are ignored by the server). */
+export function useListingMap(f: ListingSearchQuery, enabled: boolean) {
+  const userId = useSession((s) => s.user?.id);
+  return useQuery({
+    queryKey: ["listings-map", f, userId],
+    queryFn: () => api<ListingMapDTO>(`/listings/map?${toQuery({ ...f, kind: "RENT" })}`),
+    enabled,
+    placeholderData: (prev) => prev,
   });
 }
 

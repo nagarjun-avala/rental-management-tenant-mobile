@@ -4,6 +4,9 @@ import { Bug, CircleHelp, Droplets, Hammer, Lock, PaintRoller, Refrigerator, Zap
 import {
   OPEN_TICKET_STATUSES,
   type DisputeDTO,
+  type ExpenseDTO,
+  type ExpenseStatus,
+  type LeaseCreditDTO,
   type TicketCategory,
   type TicketDTO,
   type TicketInput,
@@ -144,4 +147,59 @@ export function useEscalate(ticketId: string) {
     mutationFn: (statement: string) => api<DisputeDTO>("/disputes", { method: "POST", json: { kind: "TICKET", subjectId: ticketId, statement } }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["disputes"] }),
   });
+}
+
+// ---------- Repair bills (tenant paid for the repair and claims it as rent credit) ----------
+
+export const EXPENSE_UI: Record<ExpenseStatus, { label: string; tone: Tone }> = {
+  PENDING: { label: "Waiting for owner", tone: "warn" },
+  APPROVED: { label: "Approved", tone: "good" },
+  PARTLY_APPROVED: { label: "Partly approved", tone: "info" },
+  DISPUTED: { label: "With HomeLedger", tone: "bad" },
+  REJECTED: { label: "Rejected", tone: "bad" },
+  WITHDRAWN: { label: "Withdrawn", tone: "muted" },
+};
+
+export function useExpenses(leaseId?: string) {
+  return useQuery({ queryKey: ["expenses", leaseId], queryFn: () => api<{ items: ExpenseDTO[] }>(`/expenses?leaseId=${leaseId}`), enabled: !!leaseId });
+}
+
+/** The lease's rent credit: the cap per invoice and what's left to come off. */
+export function useLeaseCredit(leaseId?: string) {
+  return useQuery({ queryKey: ["credit", leaseId], queryFn: () => api<LeaseCreditDTO>(`/leases/${leaseId}/credit`), enabled: !!leaseId });
+}
+
+export type BillClaim = { leaseId: string; ticketId?: string; description: string; vendorName: string; paidOn: string; amountPaise: number; bill: PickedFile };
+
+function useRefreshBills() {
+  const qc = useQueryClient();
+  return () => {
+    for (const key of ["expenses", "credit", "ticket", "tickets"]) qc.invalidateQueries({ queryKey: [key] });
+  };
+}
+
+/** Uploads the bill photo (upload URL, PUT), then sends the claim to the owner. */
+export function useClaimBill(onDone: (e: ExpenseDTO) => void) {
+  const refresh = useRefreshBills();
+  return useMutation({
+    mutationFn: async ({ bill, ...input }: BillClaim) => {
+      const { bytes, contentType } = await readImage(bill, MAX_PHOTO_BYTES, "The bill");
+      const r = await api<{ key: string; upload: PresignedUpload }>("/expenses/bill-upload-url", {
+        method: "POST",
+        json: { leaseId: input.leaseId, contentType, sizeBytes: bytes.length },
+      });
+      await putBytes(r.upload, bytes, "The bill");
+      return api<ExpenseDTO>("/expenses", { method: "POST", json: { ...input, billKey: r.key } });
+    },
+    onSuccess: (e) => {
+      refresh();
+      onDone(e);
+    },
+  });
+}
+
+/** Takes back a bill the owner hasn't answered yet. */
+export function useWithdrawBill() {
+  const refresh = useRefreshBills();
+  return useMutation({ mutationFn: (id: string) => api<ExpenseDTO>(`/expenses/${id}/withdraw`, { method: "POST" }), onSuccess: refresh });
 }

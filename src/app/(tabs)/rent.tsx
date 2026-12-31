@@ -68,7 +68,7 @@ export default function Rent() {
                   accessibilityRole="tab"
                   accessibilityState={{ selected: tab === key }}
                   onPress={() => setTab(key)}
-                  className={`flex-1 items-center rounded-xl py-2.5 ${tab === key ? "bg-card shadow-sm shadow-navy/10" : ""}`}
+                  className={`flex-1 items-center rounded-xl py-2.5 ${tab === key ? "bg-card shadow-sm shadow-navy/10" : "bg-soft shadow-none"}`}
                 >
                   <Text className={`font-jk-700 text-[14px] ${tab === key ? "text-fg" : "text-muted"}`}>{text}</Text>
                 </Pressable>
@@ -269,7 +269,7 @@ function HistoryRow({ invoice: i, last }: { invoice: InvoiceDTO; last: boolean }
           timeZone: "UTC",
         });
   return (
-    <View className={`flex-row items-center gap-4 py-3.5 ${last ? "" : "border-b border-border"}`}>
+    <View className={`flex-row items-center gap-4 py-3.5 border-border ${last ? "" : "border-b"}`}>
       <View className={`h-11 w-11 items-center justify-center rounded-xl ${bg}`}>
         <Icon size={20} color={color} />
       </View>

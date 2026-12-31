@@ -1,13 +1,14 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, type Href } from "expo-router";
-import { Bell, CalendarDays, ChevronRight, Clock, FileText, Search, Smartphone, Star, TrendingDown, TrendingUp, Upload, type LucideIcon } from "lucide-react-native";
+import { Bell, CalendarDays, ChevronRight, Clock, FileText, MessageCircle, Search, Smartphone, Star, TrendingDown, TrendingUp, Upload, type LucideIcon } from "lucide-react-native";
 import { useState, type ReactNode } from "react";
 import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { formatINR, SCORE_BANDS, type InvoiceDTO, type LeaseDTO, type TicketDTO } from "@/contracts";
 import { Avatar } from "@/components/avatar";
 import { ScoreRing } from "@/components/score-ring";
 import { Skeleton } from "@/components/skeleton";
+import { useUnreadMessages } from "@/lib/messages";
 import { Card, IconButton, Screen } from "@/components/ui";
 import { invoiceTitle, shortDate } from "@/lib/format";
 import { useNotifications } from "@/lib/account";
@@ -28,6 +29,7 @@ export default function Home() {
   const invoices = useOpenInvoices(lease.home?.id);
   const tickets = useTickets({ open: false });
   const unread = useNotifications().data?.unread ?? 0;
+  const unreadMessages = useUnreadMessages().data?.count ?? 0;
   const [refreshing, setRefreshing] = useState(false);
 
   async function refresh() {
@@ -48,6 +50,7 @@ export default function Home() {
             <Text className="font-jk-800 text-[28px] tracking-tight text-fg">{user?.name.split(" ")[0]}</Text>
           </View>
           <View className="flex-row items-center gap-3">
+            <IconButton icon={MessageCircle} label={unreadMessages ? `Messages, ${unreadMessages} unread` : "Messages"} dot={unreadMessages > 0} onPress={() => router.push("/messages")} />
             <IconButton icon={Bell} label="Notifications" dot={unread > 0} onPress={() => router.push("/notifications")} />
             <Avatar name={user?.name ?? ""} />
           </View>
@@ -291,7 +294,7 @@ function AttentionRow({ icon: Icon, tone, title, sub, href, last }: Attention & 
   const color = { accent: p.accentFg, info: p.info, warn: p.warn, bad: p.bad }[tone];
   const bg = { accent: "bg-accent", info: "bg-info-bg", warn: "bg-warn-bg", bad: "bg-bad-bg" }[tone];
   return (
-    <Pressable onPress={() => router.navigate(href)} className={`flex-row items-center gap-4 py-3.5 active:opacity-80 ${last ? "" : "border-b border-border"}`}>
+    <Pressable onPress={() => router.navigate(href)} className={`flex-row items-center gap-4 py-3.5 active:opacity-80 border-border ${last ? "" : "border-b"}`}>
       <View className={`h-11 w-11 items-center justify-center rounded-xl ${bg}`}>
         <Icon size={20} color={color} />
       </View>

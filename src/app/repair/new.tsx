@@ -114,7 +114,7 @@ export default function NewRepair() {
                     accessibilityRole="radio"
                     accessibilityState={{ checked: urgency === u }}
                     onPress={() => setUrgency(u)}
-                    className={`flex-1 items-center rounded-xl py-2.5 ${urgency === u ? "bg-card shadow-sm shadow-navy/10" : ""}`}
+                    className={`flex-1 items-center rounded-xl py-2.5 ${urgency === u ? "bg-card shadow-sm shadow-navy/10" : "bg-soft shadow-none"}`}
                   >
                     <Text className={`font-jk-700 text-[14px] ${urgency === u ? (u === "URGENT" ? "text-bad" : "text-fg") : "text-muted"}`}>{maintenanceLabel(u)}</Text>
                   </Pressable>
